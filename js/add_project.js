@@ -186,6 +186,7 @@ if (projectForm) {
         const submitButton = projectForm.querySelector(
             'button[type="submit"]'
         );
+        
 
         const title = document
             .getElementById("projectTitle")
@@ -286,6 +287,7 @@ if (projectForm) {
 
             // 1. Verify permission
             const user = await verifyUploadPermission();
+            const authorName = user.user_metadata?.full_name || "Unknown author";
 
             // 2. Prepare image filename
             const safeFileName = image.name.replace(
@@ -329,6 +331,7 @@ if (projectForm) {
                 .from("projects")
                 .insert({
                     user_id: user.id,
+                    author_name: authorName,
                     title: title,
                     description: description,
                     category: category,

@@ -9,7 +9,7 @@ async function loadProjects() {
 
     const { data: projects, error } = await supabaseClient
         .from("projects")
-        .select("id, title, category, description, technologies, image_url, project_url, created_at")
+        .select("id, title, author_name, category, description, technologies, image_url, project_url, created_at")
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -36,12 +36,17 @@ async function loadProjects() {
             card.appendChild(img);
         }
 
-        const title = document.createElement("h3");
-        title.textContent = project.title;
-        card.appendChild(title);
-
         const info = document.createElement("div");
         info.className = "project-info";
+
+        const title = document.createElement("h3");
+        title.textContent = project.title;
+        info.appendChild(title);
+
+        const author = document.createElement("p");
+        author.className = "project-author";
+        author.textContent = `By ${project.author_name || "Unknown author"}`;
+        info.appendChild(author);
 
         const category = document.createElement("p");
         category.textContent = project.category;
@@ -51,11 +56,16 @@ async function loadProjects() {
         description.textContent = project.description;
         info.appendChild(description);
 
+        // Technologies and button share one container
+        const bottom = document.createElement("div");
+        bottom.className = "project-bottom";
+
         const tech = document.createElement("p");
+        tech.className = "project-tech";
         tech.textContent = Array.isArray(project.technologies)
             ? project.technologies.join(", ")
             : "";
-        info.appendChild(tech);
+        bottom.appendChild(tech);
 
         if (project.project_url) {
             const link = document.createElement("a");
@@ -64,9 +74,10 @@ async function loadProjects() {
             link.rel = "noopener noreferrer";
             link.className = "link-button";
             link.textContent = "Visit Project";
-            info.appendChild(link);
+            bottom.appendChild(link);
         }
 
+        info.appendChild(bottom);
         card.appendChild(info);
         container.appendChild(card);
     });

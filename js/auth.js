@@ -263,8 +263,6 @@ async function updateRequestAccessLink() {
 
     if (requestError) return;
 
-    // Only show the link if the user has no approved
-    // or pending request.
     if (!requests || requests.length === 0) {
         link.hidden = false;
     }

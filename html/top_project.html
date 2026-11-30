@@ -35,22 +35,30 @@
 
     </div>
     <section class="gallery-container">
-    <h2>Top Projects</h2>
 
-    <button class="arrow prev" id="prev" aria-label="Previous project">
-        &#10094;
-    </button>
+        <h2>Top Projects</h2>
 
-    <div class="gallery-wrapper">
-        <div class="gallery" id="gallery"></div>
-    </div>
+        <div class="gallery-wrapper">
 
-    <button class="arrow next" id="next" aria-label="Next project">
-        &#10095;
-    </button>
+            <button class="arrow prev" id="prev"
+                    aria-label="Previous project">
+                &#10094;
+            </button>
 
-    <p id="projectStatus">Loading projects...</p>
-</section>
+            <div class="gallery-viewport">
+                <div class="gallery" id="gallery"></div>
+            </div>
+
+            <button class="arrow next" id="next"
+                    aria-label="Next project">
+                &#10095;
+            </button>
+
+        </div>
+
+        <p id="projectStatus">Loading projects...</p>
+
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/supabase.js"></script>
