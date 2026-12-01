@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="../css/style.css" />
   </head>
 
-  <body>
+  <body data-base-path="../">
+    <div id="siteNavbar"></div>
     <main class="admin-container">
       <!-- DASHBOARD HEADER -->
       <header class="admin-header">
@@ -18,7 +19,6 @@
         <p>Manage projects, contributors, and featured projects.</p>
 
         <a href="../index.html">Back to Home</a>
-        <div id="siteNavbar"></div>
       </header>
 
       <!-- 1. ACCESS REQUESTS -->
@@ -127,7 +127,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="../js/supabase.js"></script>
-    <script src="js/navbar.js"></script>
+    <script src="../js/navbar.js"></script>
     <script src="../js/admin_dashboard.js"></script>
   </body>
 </html>

@@ -61,7 +61,7 @@ async function loadNavbar() {
   navbarContainer.innerHTML = `
         <div class="heading">
             <div class="title">
-                <a href="${basePath}index.html">KK Gallery</a>
+                <a href="${basePath}index.html">Gallery</a>
             </div>
 
             <nav class="navbar">
@@ -69,6 +69,24 @@ async function loadNavbar() {
             </nav>
         </div>
     `;
+
+  // Highlight the current page
+  const currentPage = window.location.pathname.split("/").pop();
+
+  navbarContainer.querySelectorAll("a").forEach((link) => {
+    const linkPage = link.getAttribute("href").split("/").pop();
+
+    if (linkPage === currentPage) {
+      link.classList.add("active");
+    }
+  });
+
+  // Give the logout link its own styling
+  const logoutLink = navbarContainer.querySelector("#navbarLogout");
+
+  if (logoutLink) {
+    logoutLink.classList.add("logout");
+  }
 
   const logoutButton = document.getElementById("navbarLogout");
 
