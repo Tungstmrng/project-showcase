@@ -1,48 +1,133 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Admin Dashboard</title>
+    <title>Admin Dashboard | Creations</title>
 
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
 
+  <body>
     <main class="admin-container">
+      <!-- DASHBOARD HEADER -->
+      <header class="admin-header">
+        <h1>Creations Admin Dashboard</h1>
+        <div id="siteNavbar"></div>
+        <p>Manage projects, contributors, and featured projects.</p>
 
-        <header>
-            <h1>Project Access Requests</h1>
-            <p>Manage users who want permission to upload projects.</p>
-        </header>
+        <a href="../index.html">Back to Home</a>
+        <div id="siteNavbar"></div>
+      </header>
 
-        <section class="request-section">
+      <!-- 1. ACCESS REQUESTS -->
+      <section class="admin-section" id="accessRequests">
+        <div class="request-header">
+          <div>
+            <h2>Access Requests</h2>
+            <p>Review users requesting permission to upload projects.</p>
+          </div>
 
-            <div class="request-header">
-                <h2>Incoming Requests</h2>
+          <button id="refreshButton">Refresh</button>
+        </div>
 
-                <button id="refreshButton">
-                    Refresh
-                </button>
-            </div>
+        <p id="message"></p>
 
-            <p id="message"></p>
+        <div id="requestList">Loading requests...</div>
+      </section>
 
-            <div id="requestList">
-                Loading requests...
-            </div>
+      <!-- 2. INSERT PROJECT -->
+      <section class="admin-section" id="insertProject">
+        <h2>Insert Project</h2>
 
-        </section>
+        <p>Add a new project directly to the Creations website.</p>
 
-        <a href="index.html">Back to Home</a>
+        <div id="adminInsertProject">
+          <form id="adminProjectForm">
+            <label for="adminTitle">Project Title</label>
+            <input
+              type="text"
+              id="adminTitle"
+              placeholder="Enter project title"
+              required
+            />
+            <label for="adminAuthor">Author Name</label>
+            <input
+              type="text"
+              id="adminAuthor"
+              placeholder="Enter project author's name"
+              required
+            />
+            <label for="adminDescription">Description</label>
+            <textarea
+              id="adminDescription"
+              placeholder="Describe the project"
+              required
+            ></textarea>
 
+            <label for="adminCategory">Category</label>
+            <select id="adminCategory" required>
+              <option value="">Select category</option>
+              <option value="Web Development">Web Development</option>
+              <option value="Game Development">Game Development</option>
+              <option value="Mobile Development">Mobile Development</option>
+              <option value="Artificial Intelligence">
+                Artificial Intelligence
+              </option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <label for="adminTechnologies">Technologies</label>
+            <input
+              type="text"
+              id="adminTechnologies"
+              placeholder="HTML, CSS, JavaScript"
+              required
+            />
+
+            <label for="adminImage">Project Image</label>
+            <input type="file" id="adminImage" accept="image/*" required />
+
+            <label for="adminProjectUrl">Project URL</label>
+            <input
+              type="url"
+              id="adminProjectUrl"
+              placeholder="https://github.com/username/project"
+            />
+
+            <button type="submit" id="adminSubmitButton">Upload Project</button>
+
+            <p id="adminUploadMessage"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. MANAGE PROJECTS -->
+      <section class="admin-section" id="manageProjects">
+        <h2>Manage Projects</h2>
+
+        <p>View all submitted projects and delete projects when necessary.</p>
+
+        <div id="adminProjectList">Loading projects...</div>
+      </section>
+
+      <!-- 4. TOP PROJECTS -->
+      <section class="admin-section" id="topProjects">
+        <h2>Top Projects</h2>
+
+        <p>Select which projects should appear on the Top Projects page.</p>
+
+        <div id="topProjectList">Loading projects...</div>
+      </section>
     </main>
 
+    <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../js/supabase.js"></script>
-    <script src="../js/admin_dashboard.js"></script>
 
-</body>
+    <script src="../js/supabase.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="../js/admin_dashboard.js"></script>
+  </body>
 </html>

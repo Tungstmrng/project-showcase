@@ -1,63 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head> 
-<body>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
     <div class="heading">
-        <div class="title">
-            <a href="index.html" class="title-name">Creations</a>
-        </div>
-                
-        <div class="navbar">
-            <a href="/index.html">Home</a>
-            <a href="/html/top_project.html">Top Project</a>
+      <div class="title">
+        <a href="/index.html" class="title-name">Creations</a>
+      </div>
 
-            <a href="/html/add_project.html" id="addProjectLink" hidden>
-                Add Project
-            </a>
+      <div class="navbar">
+        <a href="/index.html">Home</a>
+        <a href="/html/top_project.html">Top Project</a>
 
-            <a href="/html/register.html" id="registerLink">
-                Register
-            </a>
+        <a href="/html/add_project.html" id="addProjectLink" hidden>
+          Add Project
+        </a>
 
-            <a href="/html/login.html" id="loginLink">
-                Login
-            </a>
+        <a href="/html/register.html" id="registerLink"> Register </a>
 
-            <a href="#" id="logoutLink" hidden>
-                Logout
-            </a>
-        </div>
+        <a href="/html/login.html" id="loginLink"> Login </a>
 
+        <a href="#" id="logoutLink" hidden> Logout </a>
+      </div>
     </div>
     <section class="gallery-container">
+      <h2>Top Projects</h2>
 
-        <h2>Top Projects</h2>
+      <div class="gallery-wrapper">
+        <button class="arrow prev" id="prev" aria-label="Previous project">
+          &#10094;
+        </button>
 
-        <div class="gallery-wrapper">
-
-            <button class="arrow prev" id="prev"
-                    aria-label="Previous project">
-                &#10094;
-            </button>
-
-            <div class="gallery-viewport">
-                <div class="gallery" id="gallery"></div>
-            </div>
-
-            <button class="arrow next" id="next"
-                    aria-label="Next project">
-                &#10095;
-            </button>
-
+        <div class="gallery-viewport">
+          <div class="gallery" id="gallery"></div>
         </div>
 
-        <p id="projectStatus">Loading projects...</p>
+        <button class="arrow next" id="next" aria-label="Next project">
+          &#10095;
+        </button>
+      </div>
 
+      <p id="projectStatus">Loading projects...</p>
     </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -65,5 +52,5 @@
     <script src="/js/auth.js"></script>
     <script src="/js/script.js"></script>
     <script src="/js/project.js"></script>
-</body>
+  </body>
 </html>
