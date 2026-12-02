@@ -1911,6 +1911,50 @@ body[data-base-path="../"] #myProjectList button:disabled {
   }
 }
 
+/* MOBILE NAVBAR FIX */
+
+/* MOBILE NAVBAR RESPONSIVENESS */
+
+@media screen and (max-width: 768px) {
+  #siteNavbar .heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    height: auto;
+  }
+
+  #siteNavbar .title {
+    margin: 0;
+    text-align: center;
+  }
+
+  #siteNavbar .navbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 12px;
+    width: 100%;
+    padding: 5px 0;
+  }
+
+  #siteNavbar .navbar a {
+    font-size: 13px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  .main-content {
+    padding-top: 20px;
+  }
+
+  .featured-section {
+    margin-top: 15px;
+  }
+}
+
 /* =================================
    HOMEPAGE FEATURED PROJECTS
 ================================= */
@@ -2207,4 +2251,38 @@ body[data-base-path="../"] #myProjectList button:disabled {
   background-color: #56347f;
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(112, 69, 165, 0.25);
+}
+
+/* PROJECT LIKE BUTTON */
+
+.project-like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #e5d9f2;
+  border-radius: 20px;
+  background: #f8f5fc;
+  color: #7045a5;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-like-button:hover {
+  background: #f0e7fa;
+  transform: translateY(-2px);
+}
+
+.project-like-button.liked {
+  background: #fce8ed;
+  border-color: #f3c5d1;
+  color: #e05270;
+}
+
+.project-like-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }

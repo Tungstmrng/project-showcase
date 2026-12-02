@@ -214,13 +214,22 @@ if (adminProjectForm) {
       .getElementById("adminDescription")
       .value.trim();
     const category = document.getElementById("adminCategory").value;
+    const level = document.getElementById("adminLevel").value;
     const technologiesInput =
       document.getElementById("adminTechnologies").value;
     const image = document.getElementById("adminImage").files[0];
     const projectUrl = document.getElementById("adminProjectUrl").value.trim();
 
     // Basic validation
-    if (!title || !description || !category || !technologiesInput || !image) {
+    if (
+      !title ||
+      !authorName ||
+      !description ||
+      !category ||
+      !level ||
+      !technologiesInput ||
+      !image
+    ) {
       adminUploadMessage.textContent = "Please complete all required fields.";
       return;
     }
@@ -304,6 +313,7 @@ if (adminProjectForm) {
           author_name: authorName,
           description: description,
           category: category,
+          level: level,
           technologies: technologies,
           image_url: imageUrl,
           project_url: projectUrl || null,
@@ -743,5 +753,70 @@ async function loadActivityLogs() {
 
     card.append(action, details, date);
     container.appendChild(card);
+  });
+}
+
+const createStudentForm = document.getElementById("createStudentForm");
+const createStudentMessage = document.getElementById("createStudentMessage");
+const createStudentButton = document.getElementById("createStudentButton");
+
+if (createStudentForm) {
+  createStudentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser || !isAdminVerified) {
+      createStudentMessage.textContent = "Admin access has not been verified.";
+      return;
+    }
+
+    const username = document.getElementById("studentUsername").value.trim();
+
+    const fullName = document.getElementById("studentFullName").value.trim();
+
+    const password = document.getElementById("studentPassword").value;
+
+    const level = document.getElementById("studentLevel").value;
+
+    if (!username || !fullName || !password || !level) {
+      createStudentMessage.textContent = "Please complete all required fields.";
+      return;
+    }
+
+    createStudentButton.disabled = true;
+    createStudentMessage.textContent = "Creating student account...";
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "create-student-account",
+        {
+          body: {
+            username,
+            fullName,
+            password,
+            level,
+          },
+        },
+      );
+      console.log("Student account response:", data);
+
+      if (error) {
+        throw error;
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      createStudentMessage.textContent = `Student account created successfully! Username: ${data.username}`;
+
+      createStudentForm.reset();
+    } catch (error) {
+      console.error("Create student account error:", error);
+
+      createStudentMessage.textContent =
+        error.message || "Failed to create student account.";
+    } finally {
+      createStudentButton.disabled = false;
+    }
   });
 }

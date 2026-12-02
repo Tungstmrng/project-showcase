@@ -43,6 +43,10 @@ async function loadProjects() {
 
   if (status) status.textContent = "";
 
+  // Load likes for all displayed projects
+  const projectIds = projects.map((project) => project.id);
+
+  const { user, counts, likedProjects } = await getProjectLikeData(projectIds);
   projects.forEach((project) => {
     const card = document.createElement("div");
     card.className = "project-card";
@@ -101,7 +105,16 @@ async function loadProjects() {
       bottom.appendChild(link);
     }
 
+    const likeButton = createProjectLikeButton(
+      project.id,
+      counts[project.id] || 0,
+      user,
+      likedProjects,
+    );
+
     info.appendChild(bottom);
+    info.appendChild(likeButton);
+
     card.appendChild(info);
     container.appendChild(card);
   });

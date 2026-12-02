@@ -1,271 +1,253 @@
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
+  const registerMessage = document.getElementById("message");
 
-    const registerMessage = document.getElementById("message");
+  registerForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-    registerForm.addEventListener("submit", async function(event) {
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-        event.preventDefault();
+    if (password !== confirmPassword) {
+      registerMessage.textContent = "Passwords do not match!";
+      registerMessage.style.color = "red";
+      return;
+    }
 
-        const fullName = document.getElementById("fullName").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        const confirmPassword = document.getElementById("confirmPassword").value;
+    const submitButton = registerForm.querySelector("button");
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating Account...";
 
-        if (password !== confirmPassword) {
-            registerMessage.textContent = "Passwords do not match!";
-            registerMessage.style.color = "red";
-            return;
-        }
+    try {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            full_name: fullName,
+          },
+        },
+      });
 
-        const submitButton = registerForm.querySelector("button");
-        submitButton.disabled = true;
-        submitButton.textContent = "Creating Account...";
+      if (error) throw error;
 
-        try {
+      registerMessage.style.color = "green";
 
-            const { data, error } = await supabaseClient.auth.signUp({
-                email: email,
-                password: password,
-                options: {
-                    data: {
-                        full_name: fullName
-                    }
-                }
-            });
+      if (data.session) {
+        registerMessage.textContent =
+          "Registration successful! You are now logged in.";
+      } else {
+        registerMessage.textContent =
+          "Registration successful! Please check your email to verify your account.";
+      }
 
-            if (error) throw error;
-
-            registerMessage.style.color = "green";
-
-            if (data.session) {
-                registerMessage.textContent =
-                    "Registration successful! You are now logged in.";
-            } else {
-                registerMessage.textContent =
-                    "Registration successful! Please check your email to verify your account.";
-            }
-
-            registerForm.reset();
-
-        } catch (error) {
-
-            registerMessage.textContent = error.message;
-            registerMessage.style.color = "red";
-
-        } finally {
-
-            submitButton.disabled = false;
-            submitButton.textContent = "Create Account";
-
-        }
-
-    });
-
+      registerForm.reset();
+    } catch (error) {
+      registerMessage.textContent = error.message;
+      registerMessage.style.color = "red";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Create Account";
+    }
+  });
 }
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
+  const loginMessage = document.getElementById("loginMessage");
 
-    const loginMessage = document.getElementById("loginMessage");
+  loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-    loginForm.addEventListener("submit", async function(event) {
+    const loginIdentifier = document.getElementById("email").value.trim();
 
-        event.preventDefault();
+    const password = document.getElementById("password").value;
 
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
+    let email;
 
-        const submitButton = loginForm.querySelector("button");
+    if (loginIdentifier.includes("@")) {
+      // Regular users and admins log in using email.
+      email = loginIdentifier;
+    } else {
+      // Students log in using username.
+      const username = loginIdentifier.toLowerCase();
 
-        submitButton.disabled = true;
-        submitButton.textContent = "Logging in...";
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        loginMessage.style.color = "red";
+        loginMessage.textContent = "Please enter a valid username or email.";
+        return;
+      }
 
-        try {
+      email = `${username}@students.creations.local`;
+    }
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password
-            });
+    const submitButton = loginForm.querySelector("button");
 
-            if (error) throw error;
+    submitButton.disabled = true;
+    submitButton.textContent = "Logging in...";
 
-            console.log("Login successful:", data.user);
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
 
-            loginMessage.style.color = "green";
-            loginMessage.textContent = "Login successful! Redirecting...";
+      if (error) throw error;
 
-            window.location.href = "../index.html";
+      console.log("Login successful:", data.user);
 
-        } catch (error) {
+      loginMessage.style.color = "green";
+      loginMessage.textContent = "Login successful! Redirecting...";
 
-            loginMessage.style.color = "red";
-            loginMessage.textContent = error.message;
-
-        } finally {
-
-            submitButton.disabled = false;
-            submitButton.textContent = "Login";
-
-        }
-
-    });
-
+      window.location.href = "../index.html";
+    } catch (error) {
+      loginMessage.style.color = "red";
+      loginMessage.textContent = error.message;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Login";
+    }
+  });
 }
 
 async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
 
-    const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    console.error("Logout failed:", error.message);
+    return;
+  }
 
-    if (error) {
-        console.error("Logout failed:", error.message);
-        return;
-    }
-
-    window.location.href = "/index.html";
+  window.location.href = "/index.html";
 }
 
 const logoutLink = document.getElementById("logoutLink");
 
 if (logoutLink) {
+  logoutLink.addEventListener("click", function (event) {
+    event.preventDefault();
 
-    logoutLink.addEventListener("click", function(event) {
-
-        event.preventDefault();
-
-        logout();
-
-    });
-
+    logout();
+  });
 }
-
 
 function updateNavbar(session) {
+  const addProjectLink = document.getElementById("addProjectLink");
+  const registerLink = document.getElementById("registerLink");
+  const loginLink = document.getElementById("loginLink");
+  const logoutLink = document.getElementById("logoutLink");
 
-    const addProjectLink = document.getElementById("addProjectLink");
-    const registerLink = document.getElementById("registerLink");
-    const loginLink = document.getElementById("loginLink");
-    const logoutLink = document.getElementById("logoutLink");
+  const isLoggedIn = !!session;
 
-    const isLoggedIn = !!session;
+  if (addProjectLink) {
+    addProjectLink.hidden = !isLoggedIn;
+  }
 
-    if (addProjectLink) {
-        addProjectLink.hidden = !isLoggedIn;
-    }
+  if (registerLink) {
+    registerLink.hidden = isLoggedIn;
+  }
 
-    if (registerLink) {
-        registerLink.hidden = isLoggedIn;
-    }
+  if (loginLink) {
+    loginLink.hidden = isLoggedIn;
+  }
 
-    if (loginLink) {
-        loginLink.hidden = isLoggedIn;
-    }
-
-    if (logoutLink) {
-        logoutLink.hidden = !isLoggedIn;
-    }
-
+  if (logoutLink) {
+    logoutLink.hidden = !isLoggedIn;
+  }
 }
 
-
 supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateNavbar(session);
 
-    updateNavbar(session);
+  const isProtectedPage = document.body.dataset.requiresAuth === "true";
 
-    const isProtectedPage =
-        document.body.dataset.requiresAuth === "true";
+  const redirectIfAuthenticated =
+    document.body.dataset.redirectIfAuthenticated === "true";
 
-    const redirectIfAuthenticated =
-        document.body.dataset.redirectIfAuthenticated === "true";
+  // Redirect if user logs out from a protected page
+  if (event === "SIGNED_OUT" && isProtectedPage) {
+    window.location.replace("/html/login.html");
+    return;
+  }
 
-    // Redirect if user logs out from a protected page
-    if (event === "SIGNED_OUT" && isProtectedPage) {
-        window.location.replace("/html/login.html");
-        return;
-    }
-
-    // Redirect if user logs in from login/register page
-    if (event === "SIGNED_IN" && redirectIfAuthenticated) {
-        window.location.replace("/index.html");
-    }
-
+  // Redirect if user logs in from login/register page
+  if (event === "SIGNED_IN" && redirectIfAuthenticated) {
+    window.location.replace("/index.html");
+  }
 });
 
-
 async function checkAuth() {
+  const { data, error } = await supabaseClient.auth.getSession();
 
-    const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    console.error("Session check failed:", error.message);
+    return;
+  }
 
-    if (error) {
-        console.error("Session check failed:", error.message);
-        return;
-    }
+  const session = data.session;
 
-    const session = data.session;
+  // Update navbar
+  updateNavbar(session);
 
-    // Update navbar
-    updateNavbar(session);
+  // Check if this page requires authentication
+  const isProtectedPage = document.body.dataset.requiresAuth === "true";
 
-    // Check if this page requires authentication
-    const isProtectedPage =
-        document.body.dataset.requiresAuth === "true";
+  // Check if logged-in users should leave this page
+  const redirectIfAuthenticated =
+    document.body.dataset.redirectIfAuthenticated === "true";
 
-    // Check if logged-in users should leave this page
-    const redirectIfAuthenticated =
-        document.body.dataset.redirectIfAuthenticated === "true";
+  // Redirect users who are not logged in
+  if (isProtectedPage && !session) {
+    window.location.replace("/html/login.html");
+    return;
+  }
 
-    // Redirect users who are not logged in
-    if (isProtectedPage && !session) {
-        window.location.replace("/html/login.html");
-        return;
-    }
-
-    // Redirect users who are already logged in
-    if (redirectIfAuthenticated && session) {
-        window.location.replace("/index.html");
-    }
+  // Redirect users who are already logged in
+  if (redirectIfAuthenticated && session) {
+    window.location.replace("/index.html");
+  }
 }
 
 checkAuth();
 
 async function updateRequestAccessLink() {
-    const link = document.getElementById("requestAccessLink");
+  const link = document.getElementById("requestAccessLink");
 
-    if (!link) return;
+  if (!link) return;
 
-    link.hidden = true;
+  link.hidden = true;
 
-    const {
-        data: { user },
-        error: userError
-    } = await supabaseClient.auth.getUser();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) return;
+  if (userError || !user) return;
 
-    const { data: admin, error: adminError } =
-        await supabaseClient
-            .from("admin_users")
-            .select("user_id")
-            .eq("user_id", user.id)
-            .maybeSingle();
+  const { data: admin, error: adminError } = await supabaseClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-    if (adminError || admin) return;
+  if (adminError || admin) return;
 
-    const { data: requests, error: requestError } =
-        await supabaseClient
-            .from("project_access_requests")
-            .select("status")
-            .eq("user_id", user.id)
-            .in("status", ["approved", "pending"])
-            .limit(1);
+  const { data: requests, error: requestError } = await supabaseClient
+    .from("project_access_requests")
+    .select("status")
+    .eq("user_id", user.id)
+    .in("status", ["approved", "pending"])
+    .limit(1);
 
-    if (requestError) return;
+  if (requestError) return;
 
-    if (!requests || requests.length === 0) {
-        link.hidden = false;
-    }
+  if (!requests || requests.length === 0) {
+    link.hidden = false;
+  }
 }
 
 updateRequestAccessLink();

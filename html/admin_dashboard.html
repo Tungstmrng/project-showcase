@@ -176,6 +176,15 @@
                 <option value="Other">Other</option>
               </select>
 
+              <label for="adminLevel">Project Level</label>
+              <select id="adminLevel" required>
+                <option value="">Select project level</option>
+                <option value="SD Beginner">SD Beginner</option>
+                <option value="SD Advanced">SD Advanced</option>
+                <option value="SMP">SMP</option>
+                <option value="SMA">SMA</option>
+              </select>
+
               <label for="adminTechnologies">Technologies</label>
               <input
                 type="text"
@@ -201,6 +210,54 @@
               <p id="adminUploadMessage"></p>
             </form>
           </div>
+        </section>
+
+        <section class="admin-section" id="createStudentAccount">
+          <h2>Create Student Account</h2>
+          <p>
+            Create an account for a student and assign their learning level.
+          </p>
+
+          <form id="createStudentForm">
+            <label for="studentUsername">Username</label>
+            <input
+              type="text"
+              id="studentUsername"
+              placeholder="Enter student username"
+              required
+            />
+
+            <label for="studentFullName">Full Name</label>
+            <input
+              type="text"
+              id="studentFullName"
+              placeholder="Enter student's full name"
+              required
+            />
+
+            <label for="studentPassword">Password</label>
+            <input
+              type="password"
+              id="studentPassword"
+              placeholder="Enter temporary password"
+              required
+            />
+
+            <label for="studentLevel">Student Level</label>
+            <select id="studentLevel" required>
+              <option value="">Select student level</option>
+              <option value="SD Beginner">SD Beginner</option>
+              <option value="SD Advanced">SD Advanced</option>
+              <option value="SMP">SMP</option>
+              <option value="SMA">SMA</option>
+            </select>
+
+            <button type="submit" id="createStudentButton">
+              Create Student Account
+            </button>
+
+            <p id="createStudentMessage"></p>
+          </form>
         </section>
 
         <!-- MANAGE PROJECTS -->
