@@ -60,37 +60,59 @@ async function loadRequests() {
 }
 
 // Display requests on the page
+
+// Display access requests
 function displayRequests(requests) {
   requestList.innerHTML = "";
 
   if (!requests || requests.length === 0) {
     requestList.textContent = "No access requests found.";
+    requestList.className = "request-list empty";
     return;
   }
+
+  requestList.className = "request-list";
 
   requests.forEach((request) => {
     const card = document.createElement("div");
     card.className = "request-card";
 
+    // User email
     const email = document.createElement("h3");
     email.textContent = request.user_email || "Unknown user";
 
+    // Request reason
     const reason = document.createElement("p");
-    reason.textContent = request.reason;
+    reason.className = "request-reason";
+    reason.textContent = request.reason || "No reason provided.";
 
+    // Request status
     const status = document.createElement("p");
-    status.textContent = `Status: ${request.status}`;
+    status.className = "request-status";
+    status.dataset.status = request.status || "unknown";
+    status.textContent = `Status: ${request.status || "Unknown"}`;
 
+    // Submission date
     const date = document.createElement("p");
-    date.textContent = `Submitted: ${new Date(request.created_at).toLocaleString()}`;
+    date.className = "request-date";
+    date.textContent =
+      "Submitted: " + new Date(request.created_at).toLocaleString();
 
     card.append(email, reason, status, date);
 
+    // Action buttons for pending requests
     if (request.status === "pending") {
+      const actions = document.createElement("div");
+      actions.className = "request-actions";
+
       const approveButton = document.createElement("button");
+      approveButton.type = "button";
+      approveButton.className = "approve-button";
       approveButton.textContent = "Approve";
 
       const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.className = "reject-button";
       rejectButton.textContent = "Reject";
 
       approveButton.addEventListener("click", () => {
@@ -101,7 +123,8 @@ function displayRequests(requests) {
         reviewRequest(request.id, "rejected");
       });
 
-      card.append(approveButton, rejectButton);
+      actions.append(approveButton, rejectButton);
+      card.appendChild(actions);
     }
 
     requestList.appendChild(card);
@@ -143,7 +166,14 @@ async function reviewRequest(requestId, newStatus) {
 
   message.textContent = `Request successfully ${newStatus}!`;
 
+  await logAdminActivity(
+    `request_${newStatus}`,
+    `Admin ${newStatus} an access request. Request ID: ${requestId}`,
+  );
+
   await loadRequests();
+  await loadDashboardStats();
+  await loadActivityLogs();
 }
 
 // Refresh button
@@ -154,15 +184,15 @@ async function initializeDashboard() {
   const isAdmin = await checkAdmin();
 
   if (isAdmin) {
+    await loadDashboardStats();
     await loadRequests();
+    await loadAdminProjects();
+    await loadRecentProjects();
+    await loadActivityLogs();
   }
 }
 
 initializeDashboard();
-
-// ========================================
-// ADMIN INSERT PROJECT
-// ========================================
 
 const adminProjectForm = document.getElementById("adminProjectForm");
 const adminUploadMessage = document.getElementById("adminUploadMessage");
@@ -271,6 +301,7 @@ if (adminProjectForm) {
         .insert({
           user_id: currentUser.id,
           title: title,
+          author_name: authorName,
           description: description,
           category: category,
           technologies: technologies,
@@ -285,7 +316,17 @@ if (adminProjectForm) {
 
       adminUploadMessage.textContent = "Project successfully uploaded!";
 
+      await logAdminActivity(
+        "project_uploaded",
+        `Uploaded project: ${title} by ${authorName}`,
+      );
+
       adminProjectForm.reset();
+
+      await loadDashboardStats();
+      await loadRecentProjects();
+      await loadAdminProjects();
+      await loadActivityLogs();
     } catch (error) {
       console.error("Admin project upload error:", error);
 
@@ -306,5 +347,401 @@ if (adminProjectForm) {
       adminSubmitButton.disabled = false;
       adminSubmitButton.textContent = "Upload Project";
     }
+  });
+}
+
+const adminProjectList = document.getElementById("adminProjectList");
+const topProjectList = document.getElementById("topProjectList");
+
+let allAdminProjects = [];
+
+const projectSearch = document.getElementById("projectSearch");
+const categoryFilter = document.getElementById("categoryFilter");
+const statusFilter = document.getElementById("statusFilter");
+
+// Load all projects from Supabase
+async function loadAdminProjects() {
+  if (!adminProjectList || !topProjectList) return;
+
+  adminProjectList.textContent = "Loading projects...";
+  topProjectList.textContent = "Loading top projects...";
+
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select(
+      `
+            id,
+            title,
+            author_name,
+            category,
+            is_top,
+            created_at
+        `,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Load admin projects error:", error);
+
+    adminProjectList.textContent = "Failed to load projects: " + error.message;
+
+    topProjectList.textContent = "Unable to load top projects.";
+    return;
+  }
+
+  allAdminProjects = projects || [];
+  displayAdminProjects(allAdminProjects);
+}
+
+async function loadDashboardStats() {
+  const { count: projectCount, error: projectError } = await supabaseClient
+    .from("projects")
+    .select("id", { count: "exact", head: true });
+
+  const { count: topProjectCount, error: topProjectError } =
+    await supabaseClient
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .eq("is_top", true);
+
+  const { count: pendingCount, error: pendingError } = await supabaseClient
+    .from("project_access_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+
+  const { data: approvedRows, error: approvedError } = await supabaseClient
+    .from("project_access_requests")
+    .select("user_id")
+    .eq("status", "approved");
+
+  document.getElementById("totalProjects").textContent = projectError
+    ? "Error"
+    : (projectCount ?? 0);
+
+  document.getElementById("totalTopProjects").textContent = topProjectError
+    ? "Error"
+    : (topProjectCount ?? 0);
+
+  document.getElementById("pendingRequests").textContent = pendingError
+    ? "Error"
+    : (pendingCount ?? 0);
+
+  if (approvedError) {
+    document.getElementById("approvedUsers").textContent = "Error";
+    console.error("Approved users error:", approvedError);
+  } else {
+    const uniqueUsers = new Set(approvedRows.map((request) => request.user_id));
+
+    document.getElementById("approvedUsers").textContent = uniqueUsers.size;
+  }
+
+  if (projectError) console.error(projectError);
+  if (topProjectError) console.error(topProjectError);
+  if (pendingError) console.error(pendingError);
+}
+
+function displayAdminProjects(projects) {
+  adminProjectList.innerHTML = "";
+  topProjectList.innerHTML = "";
+
+  if (!projects || projects.length === 0) {
+    adminProjectList.textContent = "No projects found.";
+    topProjectList.textContent = "No top projects yet.";
+    return;
+  }
+
+  const searchValue = projectSearch.value.toLowerCase().trim();
+  const selectedCategory = categoryFilter.value;
+  const selectedStatus = statusFilter.value;
+
+  const filteredProjects = projects.filter((project) => {
+    const matchesSearch =
+      (project.title || "").toLowerCase().includes(searchValue) ||
+      (project.author_name || "").toLowerCase().includes(searchValue) ||
+      (project.category || "").toLowerCase().includes(searchValue);
+
+    const matchesCategory =
+      !selectedCategory || project.category === selectedCategory;
+
+    const matchesStatus =
+      !selectedStatus ||
+      (selectedStatus === "top" && project.is_top === true) ||
+      (selectedStatus === "regular" && project.is_top !== true);
+
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
+
+  if (filteredProjects.length === 0) {
+    adminProjectList.textContent = "No matching projects found.";
+  }
+
+  filteredProjects.forEach((project) => {
+    const card = document.createElement("div");
+    card.className = "admin-project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const author = document.createElement("p");
+    author.textContent = "Author: " + (project.author_name || "Unknown author");
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (project.category || "Uncategorized");
+
+    const status = document.createElement("p");
+    status.textContent = project.is_top
+      ? "Status: Top Project"
+      : "Status: Regular Project";
+
+    const button = document.createElement("button");
+
+    if (project.is_top) {
+      button.textContent = "Remove from Top Projects";
+      button.className = "unfeature-button";
+    } else {
+      button.textContent = "Feature Project";
+      button.className = "feature-button";
+    }
+
+    button.addEventListener("click", () => {
+      updateTopProject(project, button);
+    });
+
+    card.append(title, author, category, status, button);
+    adminProjectList.appendChild(card);
+  });
+
+  const featuredProjects = projects.filter(
+    (project) => project.is_top === true,
+  );
+
+  if (featuredProjects.length === 0) {
+    topProjectList.textContent = "No top projects yet.";
+    return;
+  }
+
+  featuredProjects.forEach((project) => {
+    const item = document.createElement("div");
+    item.className = "admin-project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const author = document.createElement("p");
+    author.textContent = "Author: " + (project.author_name || "Unknown author");
+
+    item.append(title, author);
+    topProjectList.appendChild(item);
+  });
+}
+
+// Update Top Project status
+async function updateTopProject(project, button) {
+  const newStatus = !project.is_top;
+
+  const action = newStatus ? "feature" : "remove from Top Projects";
+
+  const confirmed = confirm(
+    `Are you sure you want to ${action} "${project.title}"?`,
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  const { data, error } = await supabaseClient
+    .from("projects")
+    .update({ is_top: newStatus })
+    .eq("id", project.id)
+    .select("id");
+
+  if (error) {
+    console.error("Update Top Project error:", error);
+
+    alert("Failed to update project: " + error.message);
+
+    button.disabled = false;
+    button.textContent = project.is_top
+      ? "Remove from Top Projects"
+      : "Feature Project";
+
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert("Project status was not changed. Check your permissions.");
+    button.disabled = false;
+    return;
+  }
+
+  alert(
+    newStatus
+      ? "Project successfully added to Top Projects!"
+      : "Project removed from Top Projects!",
+  );
+
+  await logAdminActivity(
+    newStatus ? "project_featured" : "project_unfeatured",
+    `${newStatus ? "Featured" : "Removed from Top Projects"}: ${project.title}`,
+  );
+
+  await loadAdminProjects();
+  await loadDashboardStats();
+  await loadActivityLogs();
+}
+
+async function loadRecentProjects() {
+  const container = document.getElementById("recentProjectList");
+
+  if (!container) return;
+
+  container.textContent = "Loading recent projects...";
+
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select(
+      `
+            id,
+            title,
+            author_name,
+            category,
+            created_at
+        `,
+    )
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  if (error) {
+    console.error("Recent projects error:", error);
+    container.textContent = "Failed to load recent projects.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!projects || projects.length === 0) {
+    container.textContent = "No projects available yet.";
+    return;
+  }
+
+  projects.forEach((project) => {
+    const card = document.createElement("div");
+    card.className = "admin-project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const author = document.createElement("p");
+    author.textContent = "Author: " + (project.author_name || "Unknown author");
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (project.category || "Uncategorized");
+
+    const date = document.createElement("p");
+    date.textContent =
+      "Uploaded: " + new Date(project.created_at).toLocaleDateString();
+
+    card.append(title, author, category, date);
+    container.appendChild(card);
+  });
+}
+
+projectSearch.addEventListener("input", () => {
+  displayAdminProjects(allAdminProjects);
+});
+
+categoryFilter.addEventListener("change", () => {
+  displayAdminProjects(allAdminProjects);
+});
+
+statusFilter.addEventListener("change", () => {
+  displayAdminProjects(allAdminProjects);
+});
+
+async function logAdminActivity(action, details) {
+  console.log("Attempting to save activity:", action, details);
+  console.log("Current user:", currentUser);
+  console.log("Admin verified:", isAdminVerified);
+
+  if (!currentUser || !isAdminVerified) {
+    console.error("Activity log stopped: Admin not verified.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("admin_activity_logs")
+    .insert({
+      user_id: currentUser.id,
+      action: action,
+      details: details,
+    })
+    .select();
+
+  if (error) {
+    console.error("Failed to save admin activity:", error);
+  } else {
+    console.log("Activity successfully saved:", data);
+  }
+}
+
+async function logAdminActivity(action, details) {
+  if (!currentUser || !isAdminVerified) return;
+
+  const { error } = await supabaseClient.from("admin_activity_logs").insert({
+    user_id: currentUser.id,
+    action: action,
+    details: details,
+  });
+
+  if (error) {
+    console.error("Failed to save admin activity:", error);
+  }
+}
+
+// Load the latest 10 activities
+async function loadActivityLogs() {
+  const container = document.getElementById("activityLogList");
+
+  if (!container) return;
+
+  container.textContent = "Loading activities...";
+
+  const { data: activities, error } = await supabaseClient
+    .from("admin_activity_logs")
+    .select("action, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) {
+    console.error("Load activity logs error:", error);
+    container.textContent = "Failed to load activity logs.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!activities || activities.length === 0) {
+    container.textContent = "No admin activities recorded yet.";
+    return;
+  }
+
+  activities.forEach((activity) => {
+    const card = document.createElement("div");
+    card.className = "activity-log-card";
+
+    const action = document.createElement("h3");
+    action.textContent = activity.action
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+    const details = document.createElement("p");
+    details.textContent = activity.details;
+
+    const date = document.createElement("span");
+    date.textContent = new Date(activity.created_at).toLocaleString();
+
+    card.append(action, details, date);
+    container.appendChild(card);
   });
 }

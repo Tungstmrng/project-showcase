@@ -3,7 +3,6 @@ const navbarContainer = document.getElementById("siteNavbar");
 async function loadNavbar() {
   if (!navbarContainer) return;
 
-  // Root path differs between index.html and pages inside html/
   const basePath = document.body.dataset.basePath || "";
 
   const {
@@ -17,6 +16,7 @@ async function loadNavbar() {
 
   let isAdmin = false;
 
+  // Check administrator access
   if (user) {
     const { data: admin, error: adminError } = await supabaseClient
       .from("admin_users")
@@ -31,26 +31,33 @@ async function loadNavbar() {
     isAdmin = !!admin;
   }
 
+  // Public navigation
   let links = `
         <a href="${basePath}index.html">Home</a>
-        <a href="${basePath}html/top_project.html">Top Project</a>
+        <a href="${basePath}html/top_project.html">Top Projects</a>
     `;
 
+  // Logged-in navigation
   if (user) {
     links += `
-            <a href="${basePath}html/my_projects.html">My Projects</a>
-            <a href="${basePath}html/add_project.html">Add</a>
-        `;
+        <a href="${basePath}html/my_projects.html">My Projects</a>
+    `;
 
     if (isAdmin) {
       links += `
-                <a href="${basePath}html/admin_dashboard.html">Admin</a>
-            `;
+            <a href="${basePath}html/admin_dashboard.html" class="admin-nav-link">
+                Admin Dashboard
+            </a>
+        `;
+    } else {
+      links += `
+            <a href="${basePath}html/add_project.html">Add Project</a>
+        `;
     }
 
     links += `
-            <a href="#" id="navbarLogout">Logout</a>
-        `;
+        <a href="#" id="navbarLogout">Logout</a>
+    `;
   } else {
     links += `
             <a href="${basePath}html/login.html">Login</a>
@@ -61,7 +68,7 @@ async function loadNavbar() {
   navbarContainer.innerHTML = `
         <div class="heading">
             <div class="title">
-                <a href="${basePath}index.html">Gallery</a>
+                <a href="${basePath}index.html">Creations</a>
             </div>
 
             <nav class="navbar">
@@ -70,34 +77,37 @@ async function loadNavbar() {
         </div>
     `;
 
-  // Highlight the current page
+  // Highlight current page
   const currentPage = window.location.pathname.split("/").pop();
 
   navbarContainer.querySelectorAll("a").forEach((link) => {
     const linkPage = link.getAttribute("href").split("/").pop();
 
-    if (linkPage === currentPage) {
+    if (linkPage === currentPage && link.id !== "navbarLogout") {
       link.classList.add("active");
     }
   });
 
-  // Give the logout link its own styling
-  const logoutLink = navbarContainer.querySelector("#navbarLogout");
+  // Style administrator navigation
+  const adminLink = navbarContainer.querySelector(".admin-nav-link");
 
-  if (logoutLink) {
-    logoutLink.classList.add("logout");
+  if (adminLink) {
+    adminLink.classList.add("admin-link");
   }
 
+  // Logout functionality
   const logoutButton = document.getElementById("navbarLogout");
 
   if (logoutButton) {
+    logoutButton.classList.add("logout");
+
     logoutButton.addEventListener("click", async (event) => {
       event.preventDefault();
 
       const { error } = await supabaseClient.auth.signOut();
 
       if (error) {
-        console.error(error);
+        console.error("Logout error:", error);
         alert("Failed to log out.");
         return;
       }

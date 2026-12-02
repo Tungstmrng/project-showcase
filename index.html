@@ -11,11 +11,35 @@
   <body data-base-path="">
     <div id="siteNavbar"></div>
     <main class="main-content">
-      <h2>Latest Projects</h2>
+      <!-- FEATURED TOP PROJECTS -->
+      <section class="featured-section">
+        <div class="section-heading">
+          <div>
+            <h2>Featured Projects</h2>
+            <p>Discover some of the best projects in our community.</p>
+          </div>
 
-      <div id="projectList" class="project-grid"></div>
+          <a href="html/top_project.html" class="view-all-button"> View All </a>
+        </div>
 
-      <p id="projectStatus">Loading projects...</p>
+        <div id="featuredProjectList" class="project-grid"></div>
+
+        <p id="featuredProjectStatus">Loading featured projects...</p>
+      </section>
+
+      <!-- LATEST PROJECTS -->
+      <section class="latest-section">
+        <div class="section-heading">
+          <div>
+            <h2>Latest Projects</h2>
+            <p>Explore the newest projects uploaded by our community.</p>
+          </div>
+        </div>
+
+        <div id="projectList" class="project-grid"></div>
+
+        <p id="projectStatus">Loading projects...</p>
+      </section>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,5 +48,6 @@
     <script src="js/auth.js"></script>
     <script src="js/script.js"></script>
     <script src="js/project.js"></script>
+    <script src="js/home.js"></script>
   </body>
 </html>

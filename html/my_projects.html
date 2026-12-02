@@ -14,20 +14,69 @@
     <div id="siteNavbar"></div>
 
     <!-- MY PROJECTS -->
-    <main class="main-content">
-      <h2>My Projects</h2>
+    <main class="admin-container">
+      <div class="my-projects-header">
+        <h1>My Projects</h1>
+      </div>
 
       <p id="projectStatus">Loading your projects...</p>
 
       <div id="myProjectList" class="project-grid"></div>
+
+      <!-- EDIT PROJECT MODAL -->
+      <div id="editProjectModal" class="edit-modal">
+        <div class="edit-modal-content">
+          <div class="edit-modal-header">
+            <h2>Edit Project</h2>
+            <button type="button" id="closeEditModal">&times;</button>
+          </div>
+
+          <form id="editProjectForm">
+            <label for="editTitle">Project Title</label>
+            <input type="text" id="editTitle" required />
+
+            <label for="editAuthor">Author Name</label>
+            <input type="text" id="editAuthor" required />
+
+            <label for="editCategory">Category</label>
+            <input type="text" id="editCategory" required />
+
+            <label for="editDescription">Description</label>
+            <textarea id="editDescription" required></textarea>
+
+            <label for="editTechnologies">Technologies</label>
+            <input
+              type="text"
+              id="editTechnologies"
+              placeholder="HTML, CSS, JavaScript"
+            />
+
+            <label for="editImage">Replace Project Image (Optional)</label>
+            <input
+              type="file"
+              id="editImage"
+              accept="image/png,image/jpeg,image/webp"
+            />
+
+            <label for="editProjectUrl">Project URL</label>
+            <input type="url" id="editProjectUrl" />
+
+            <p id="editProjectMessage"></p>
+
+            <div class="edit-modal-actions">
+              <button type="button" id="cancelEdit">Cancel</button>
+              <button type="submit" id="saveEditButton">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </main>
 
     <!-- SUPABASE -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/supabase.js"></script>
     <script src="../js/navbar.js"></script>
-    <script src="../js/my_projects.js"></script>
-    <script src="js/navbar.js"></script>
+    <script src="../js/my_project.js"></script>
   </body>
 </html>
