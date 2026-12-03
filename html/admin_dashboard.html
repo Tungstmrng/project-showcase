@@ -36,6 +36,9 @@
 
           <a href="#accessRequests" class="sidebar-link"> Access Requests </a>
 
+          <a href="#studentSubmissions" class="sidebar-link">
+            Student Submissions
+          </a>
           <p class="sidebar-label">PROJECT MANAGEMENT</p>
 
           <a href="#insertProject" class="sidebar-link"> Insert Project </a>
@@ -131,6 +134,22 @@
           <p id="message"></p>
 
           <div id="requestList">Loading requests...</div>
+        </section>
+
+        <!-- STUDENT SUBMISSIONS -->
+        <section class="admin-section" id="studentSubmissions">
+          <div class="request-header">
+            <div>
+              <h2>Student Submissions</h2>
+              <p>Review and manage projects submitted by students.</p>
+            </div>
+
+            <button id="refreshSubmissionsButton">Refresh</button>
+          </div>
+
+          <p id="submissionReviewMessage"></p>
+
+          <div id="studentSubmissionList">Loading student submissions...</div>
         </section>
 
         <!-- INSERT PROJECT -->

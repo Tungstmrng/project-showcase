@@ -1,6 +1,15 @@
 const requestList = document.getElementById("requestList");
 const message = document.getElementById("message");
 const refreshButton = document.getElementById("refreshButton");
+const studentSubmissionList = document.getElementById("studentSubmissionList");
+
+const submissionReviewMessage = document.getElementById(
+  "submissionReviewMessage",
+);
+
+const refreshSubmissionsButton = document.getElementById(
+  "refreshSubmissionsButton",
+);
 
 let currentUser = null;
 let isAdminVerified = false;
@@ -58,8 +67,6 @@ async function loadRequests() {
 
   displayRequests(data);
 }
-
-// Display requests on the page
 
 // Display access requests
 function displayRequests(requests) {
@@ -131,6 +138,238 @@ function displayRequests(requests) {
   });
 }
 
+// Load student submissions
+async function loadStudentSubmissions() {
+  if (!studentSubmissionList) return;
+
+  studentSubmissionList.textContent = "Loading student submissions...";
+  submissionReviewMessage.textContent = "";
+
+  const { data: submissions, error } = await supabaseClient
+    .from("project_submissions")
+    .select(
+      `
+      id,
+      user_id,
+      title,
+      description,
+      category,
+      technologies,
+      image_url,
+      project_url,
+      status,
+      review_note,
+      created_at
+    `,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Load student submissions error:", error);
+    studentSubmissionList.textContent =
+      "Failed to load student submissions: " + error.message;
+    return;
+  }
+
+  if (!submissions || submissions.length === 0) {
+    studentSubmissionList.textContent = "No student submissions found.";
+    return;
+  }
+
+  // Retrieve student profiles
+  const userIds = [...new Set(submissions.map((item) => item.user_id))];
+
+  const { data: profiles, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("user_id, full_name, level")
+    .in("user_id", userIds);
+
+  if (profileError) {
+    console.error("Load student profiles error:", profileError);
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map((profile) => [profile.user_id, profile]),
+  );
+
+  displayStudentSubmissions(submissions, profileMap);
+}
+
+// Display student submissions
+function displayStudentSubmissions(submissions, profileMap) {
+  studentSubmissionList.innerHTML = "";
+
+  if (!submissions || submissions.length === 0) {
+    studentSubmissionList.textContent = "No student submissions found.";
+    return;
+  }
+
+  studentSubmissionList.className = "request-list";
+
+  submissions.forEach((submission) => {
+    const profile = profileMap.get(submission.user_id);
+
+    const card = document.createElement("div");
+    card.className = "request-card";
+
+    const title = document.createElement("h3");
+    title.textContent = submission.title;
+
+    const student = document.createElement("p");
+    student.textContent =
+      "Student: " + (profile?.full_name || "Unknown student");
+
+    const level = document.createElement("p");
+    level.textContent = "Level: " + (profile?.level || "Unknown level");
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + submission.category;
+
+    const description = document.createElement("p");
+    description.textContent = submission.description;
+
+    const technologies = document.createElement("p");
+    technologies.textContent =
+      "Technologies: " + (submission.technologies || []).join(", ");
+
+    const date = document.createElement("p");
+    date.textContent =
+      "Submitted: " + new Date(submission.created_at).toLocaleString();
+
+    const status = document.createElement("p");
+    status.className = "request-status";
+    status.dataset.status = submission.status;
+    status.textContent = "Status: " + submission.status.toUpperCase();
+
+    card.append(
+      title,
+      student,
+      level,
+      category,
+      description,
+      technologies,
+      date,
+      status,
+    );
+
+    // Project image
+    if (submission.image_url) {
+      const image = document.createElement("img");
+      image.src = submission.image_url;
+      image.alt = submission.title;
+      image.style.maxWidth = "250px";
+      image.style.display = "block";
+      image.style.margin = "10px 0";
+      image.loading = "lazy";
+
+      card.appendChild(image);
+    }
+
+    // Project URL
+    if (submission.project_url) {
+      const projectLink = document.createElement("a");
+      projectLink.href = submission.project_url;
+      projectLink.textContent = "View Project";
+      projectLink.target = "_blank";
+      projectLink.rel = "noopener noreferrer";
+
+      card.appendChild(projectLink);
+    }
+
+    // Review note
+    if (submission.review_note) {
+      const reviewNote = document.createElement("p");
+      reviewNote.textContent = "Review Note: " + submission.review_note;
+      card.appendChild(reviewNote);
+    }
+
+    // Review buttons for pending submissions
+    if (submission.status === "pending") {
+      const actions = document.createElement("div");
+      actions.className = "request-actions";
+
+      const approveButton = document.createElement("button");
+      approveButton.type = "button";
+      approveButton.className = "approve-button";
+      approveButton.textContent = "Approve";
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.className = "reject-button";
+      rejectButton.textContent = "Reject";
+
+      approveButton.addEventListener("click", () => {
+        reviewStudentSubmission(submission.id, "approved");
+      });
+
+      rejectButton.addEventListener("click", () => {
+        reviewStudentSubmission(submission.id, "rejected");
+      });
+
+      actions.append(approveButton, rejectButton);
+      card.appendChild(actions);
+    }
+
+    studentSubmissionList.appendChild(card);
+  });
+}
+
+// Approve or reject a student submission
+async function reviewStudentSubmission(submissionId, decision) {
+  if (!currentUser || !isAdminVerified) {
+    submissionReviewMessage.textContent = "Admin access has not been verified.";
+    return;
+  }
+
+  const reviewNote = prompt("Enter a review note (optional):");
+
+  // Cancel means the administrator does not want to continue
+  if (reviewNote === null) return;
+
+  const confirmed = confirm(
+    `Are you sure you want to ${decision} this submission?`,
+  );
+
+  if (!confirmed) return;
+
+  submissionReviewMessage.textContent = "Processing submission review...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "review_project_submission",
+    {
+      p_submission_id: submissionId,
+      p_decision: decision,
+      p_review_note: reviewNote.trim() || null,
+    },
+  );
+
+  if (error) {
+    console.error("Review submission error:", error);
+    submissionReviewMessage.textContent =
+      "Failed to review submission: " + error.message;
+    return;
+  }
+
+  if (!data || !data.success) {
+    submissionReviewMessage.textContent =
+      "The submission could not be reviewed.";
+    return;
+  }
+
+  submissionReviewMessage.textContent = `Submission successfully ${decision}!`;
+
+  await logAdminActivity(
+    `submission_${decision}`,
+    `Student submission ${decision}. Submission ID: ${submissionId}`,
+  );
+
+  await loadStudentSubmissions();
+  await loadDashboardStats();
+  await loadRecentProjects();
+  await loadAdminProjects();
+  await loadActivityLogs();
+}
+
 // Approve or reject a request
 async function reviewRequest(requestId, newStatus) {
   const confirmed = confirm(
@@ -178,6 +417,9 @@ async function reviewRequest(requestId, newStatus) {
 
 // Refresh button
 refreshButton.addEventListener("click", loadRequests);
+if (refreshSubmissionsButton) {
+  refreshSubmissionsButton.addEventListener("click", loadStudentSubmissions);
+}
 
 // Initialize dashboard
 async function initializeDashboard() {
@@ -186,6 +428,7 @@ async function initializeDashboard() {
   if (isAdmin) {
     await loadDashboardStats();
     await loadRequests();
+    await loadStudentSubmissions();
     await loadAdminProjects();
     await loadRecentProjects();
     await loadActivityLogs();

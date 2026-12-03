@@ -2286,3 +2286,28 @@ body[data-base-path="../"] #myProjectList button:disabled {
   cursor: not-allowed;
   transform: none;
 }
+
+.leaderboard-section {
+  margin-bottom: 55px;
+}
+
+.leaderboard-section h2 {
+  margin-bottom: 8px;
+  color: #56347f;
+}
+
+.leaderboard-section > p {
+  margin-bottom: 22px;
+  color: #777;
+}
+
+.project-ranking {
+  display: inline-block;
+  background: #7045a5;
+  color: white;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  margin: 12px 12px 0;
+  width: fit-content;
+}
