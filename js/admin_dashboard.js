@@ -11,6 +11,15 @@ const refreshSubmissionsButton = document.getElementById(
   "refreshSubmissionsButton",
 );
 
+const competitionForm = document.getElementById("competitionForm");
+const competitionName = document.getElementById("competitionName");
+const competitionMessage = document.getElementById("competitionMessage");
+const competitionList = document.getElementById("competitionList");
+const createCompetitionButton = document.getElementById(
+  "createCompetitionButton",
+);
+const competitionDuration = document.getElementById("competitionDuration");
+
 let currentUser = null;
 let isAdminVerified = false;
 
@@ -432,6 +441,7 @@ async function initializeDashboard() {
     await loadAdminProjects();
     await loadRecentProjects();
     await loadActivityLogs();
+    await loadCompetitions();
   }
 }
 
@@ -1062,4 +1072,212 @@ if (createStudentForm) {
       createStudentButton.disabled = false;
     }
   });
+}
+
+async function loadCompetitions() {
+  if (!competitionList) return;
+
+  competitionList.textContent = "Loading competitions...";
+
+  const { data: competitions, error } = await supabaseClient
+    .from("competitions")
+    .select(
+      `
+      id,
+      name,
+      duration_months,
+      status,
+      created_at,
+      competition_months (
+        id,
+        month_number,
+        status,
+        started_at,
+        closed_at
+      )
+    `,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Load competitions error:", error);
+    competitionList.textContent =
+      "Failed to load competitions: " + error.message;
+    return;
+  }
+
+  displayCompetitions(competitions || []);
+}
+
+function displayCompetitions(competitions) {
+  competitionList.innerHTML = "";
+
+  if (competitions.length === 0) {
+    competitionList.textContent = "No competitions created yet.";
+    return;
+  }
+
+  competitions.forEach((competition) => {
+    const card = document.createElement("div");
+    card.className = "request-card";
+
+    const title = document.createElement("h3");
+    title.textContent = competition.name;
+
+    const status = document.createElement("p");
+    status.textContent =
+      "Competition Status: " + competition.status.toUpperCase();
+
+    const duration = document.createElement("p");
+    duration.textContent =
+      "Duration: " + competition.duration_months + " Months";
+
+    const monthsContainer = document.createElement("div");
+
+    const monthsTitle = document.createElement("h4");
+    monthsTitle.textContent = "Monthly Rounds";
+
+    monthsContainer.appendChild(monthsTitle);
+
+    const months = (competition.competition_months || []).sort(
+      (a, b) => a.month_number - b.month_number,
+    );
+
+    months.forEach((month, index) => {
+      const monthItem = document.createElement("div");
+      monthItem.className = "competition-month-item";
+
+      const monthStatus = document.createElement("p");
+
+      monthStatus.textContent = `Month ${month.month_number}: ${month.status.toUpperCase()}`;
+
+      monthItem.appendChild(monthStatus);
+
+      // Check whether the previous month is closed
+      const previousMonthClosed =
+        index === 0 || months[index - 1].status === "closed";
+
+      // START MONTH BUTTON
+      if (month.status === "locked" && previousMonthClosed) {
+        const startButton = document.createElement("button");
+
+        startButton.textContent = "Start Month";
+        startButton.className = "start-month-button";
+
+        startButton.addEventListener("click", async () => {
+          await manageCompetitionMonth(
+            "start_competition_month",
+            month.id,
+            "start",
+          );
+        });
+
+        monthItem.appendChild(startButton);
+      }
+
+      // CLOSE MONTH BUTTON
+      if (month.status === "active") {
+        const closeButton = document.createElement("button");
+
+        closeButton.textContent = "Close Month";
+        closeButton.className = "close-month-button";
+
+        closeButton.addEventListener("click", async () => {
+          await manageCompetitionMonth(
+            "close_competition_month",
+            month.id,
+            "close",
+          );
+        });
+
+        monthItem.appendChild(closeButton);
+      }
+
+      monthsContainer.appendChild(monthItem);
+    });
+
+    card.append(title, status, duration, monthsContainer);
+
+    competitionList.appendChild(card);
+  });
+}
+
+// ==========================================
+// CREATE COMPETITION
+// ==========================================
+
+if (competitionForm) {
+  competitionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = competitionName.value.trim();
+    const duration = Number(competitionDuration.value);
+
+    // Validate inputs
+    if (!name) {
+      competitionMessage.textContent = "Please enter a competition name.";
+      return;
+    }
+
+    if (!Number.isInteger(duration) || duration < 1) {
+      competitionMessage.textContent =
+        "Duration must be a whole number of at least 1 month.";
+      return;
+    }
+
+    createCompetitionButton.disabled = true;
+    competitionMessage.textContent = "Creating competition...";
+
+    const { data, error } = await supabaseClient.rpc("create_competition", {
+      p_name: name,
+      p_duration_months: duration,
+    });
+
+    if (error) {
+      console.error("Create competition error:", error);
+
+      competitionMessage.textContent =
+        "Failed to create competition: " + error.message;
+
+      createCompetitionButton.disabled = false;
+      return;
+    }
+
+    competitionMessage.textContent = "Competition created successfully!";
+
+    console.log("New competition ID:", data);
+
+    competitionForm.reset();
+
+    await loadCompetitions();
+
+    createCompetitionButton.disabled = false;
+  });
+}
+
+// ==========================================
+// MANAGE COMPETITION MONTHS
+// ==========================================
+
+async function manageCompetitionMonth(functionName, monthId, action) {
+  const confirmed = confirm(
+    `Are you sure you want to ${action} this competition month?`,
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.rpc(functionName, {
+    p_month_id: monthId,
+  });
+
+  if (error) {
+    console.error("Competition month error:", error);
+
+    alert("Failed to " + action + " month: " + error.message);
+    return;
+  }
+
+  alert("Competition month successfully " + action + "ed!");
+
+  await loadCompetitions();
 }

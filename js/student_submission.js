@@ -7,6 +7,7 @@ const studentSubmitButton = document.getElementById("studentSubmitButton");
 
 let currentUser = null;
 let currentProfile = null;
+let currentCompetitionMonthId = null;
 
 async function checkStudentSubmission() {
   try {
@@ -46,33 +47,68 @@ async function checkStudentSubmission() {
     currentProfile = profile;
 
     // Get the first day of the current month
-    const now = new Date();
-    const monthStart = `${now.getFullYear()}-${String(
-      now.getMonth() + 1,
-    ).padStart(2, "0")}-01`;
+    // ==========================================
+    // CHECK ACTIVE COMPETITION MONTH
+    // ==========================================
 
-    // Check whether the student has already submitted this month
+    const { data: activeMonths, error: activeMonthError } = await supabaseClient
+      .from("competition_months")
+      .select(
+        `
+      id,
+      month_number,
+      competition_id,
+      competitions (
+        name,
+        status
+      )
+    `,
+      )
+      .eq("status", "active");
+
+    if (activeMonthError) throw activeMonthError;
+
+    if (!activeMonths || activeMonths.length === 0) {
+      submissionStatus.textContent =
+        "There is currently no active competition month. Please wait for the administrator to start the next round.";
+
+      studentProjectForm.hidden = true;
+      return;
+    }
+
+    if (activeMonths.length > 1) {
+      throw new Error(
+        "Multiple active competition months were found. Please contact the administrator.",
+      );
+    }
+
+    const activeMonth = activeMonths[0];
+
+    currentCompetitionMonthId = activeMonth.id;
+
+    // Check whether the student has already submitted to this competition month
     const { data: existingSubmission, error: submissionError } =
       await supabaseClient
         .from("project_submissions")
         .select("id, status, review_note")
         .eq("user_id", user.id)
-        .eq("submission_month", monthStart)
+        .eq("competition_month_id", activeMonth.id)
         .maybeSingle();
 
     if (submissionError) throw submissionError;
 
     if (existingSubmission) {
-      submissionStatus.textContent = `You have already submitted a project this month. Current status: ${existingSubmission.status.toUpperCase()}.`;
+      submissionStatus.textContent = `You have already submitted a project for ${activeMonth.competitions.name} - Month ${activeMonth.month_number}. Status: ${existingSubmission.status.toUpperCase()}.`;
 
       if (existingSubmission.review_note) {
         submissionStatus.textContent += ` Admin note: ${existingSubmission.review_note}`;
       }
 
+      studentProjectForm.hidden = true;
       return;
     }
 
-    submissionStatus.textContent = `Welcome, ${profile.full_name}! You can submit one project this month.`;
+    submissionStatus.textContent = `Welcome, ${profile.full_name}! You can submit one project for ${activeMonth.competitions.name} - Month ${activeMonth.month_number}.`;
 
     studentProjectForm.hidden = false;
   } catch (error) {
@@ -199,6 +235,7 @@ if (studentProjectForm) {
         .from("project_submissions")
         .insert({
           user_id: currentUser.id,
+          competition_month_id: currentCompetitionMonthId,
           title: title,
           description: description,
           category: category,

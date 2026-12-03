@@ -39,6 +39,10 @@
           <a href="#studentSubmissions" class="sidebar-link">
             Student Submissions
           </a>
+
+          <a href="#competitionManagement" class="sidebar-link">
+            Competition Management
+          </a>
           <p class="sidebar-label">PROJECT MANAGEMENT</p>
 
           <a href="#insertProject" class="sidebar-link"> Insert Project </a>
@@ -150,6 +154,62 @@
           <p id="submissionReviewMessage"></p>
 
           <div id="studentSubmissionList">Loading student submissions...</div>
+
+          <!-- COMPETITION MANAGEMENT -->
+          <section class="admin-section" id="competitionManagement">
+            <div class="request-header">
+              <div>
+                <h2>Competition Management</h2>
+                <p>
+                  Create and manage six-month student collaboration
+                  competitions.
+                </p>
+              </div>
+            </div>
+
+            <!-- CREATE COMPETITION -->
+            <div class="competition-create-container">
+              <h3>Create New Competition</h3>
+
+              <form id="competitionForm">
+                <label for="competitionName">Competition Name</label>
+
+                <input
+                  type="text"
+                  id="competitionName"
+                  placeholder="Enter competition name"
+                  required
+                />
+
+                <label for="competitionDuration"
+                  >Competition Duration (Months)</label
+                >
+
+                <input
+                  type="number"
+                  id="competitionDuration"
+                  placeholder="Enter duration in months"
+                  min="1"
+                  step="1"
+                  value="6"
+                  required
+                />
+
+                <button type="submit" id="createCompetitionButton">
+                  Create Competition
+                </button>
+
+                <p id="competitionMessage"></p>
+              </form>
+            </div>
+
+            <!-- COMPETITION LIST -->
+            <div class="competition-list-container">
+              <h3>Competition History</h3>
+
+              <div id="competitionList">Loading competitions...</div>
+            </div>
+          </section>
         </section>
 
         <!-- INSERT PROJECT -->
