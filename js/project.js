@@ -29,7 +29,11 @@ async function loadProjects() {
       image_url,
       project_url,
       created_at,
-      is_top
+      is_top,
+      competition_month_id,
+      competition_months (
+        status
+      )
     `,
     )
     .order("created_at", { ascending: false });
@@ -58,10 +62,6 @@ async function loadProjects() {
   });
 }
 
-// ========================================
-// LOAD LEVEL LEADERBOARDS
-// ========================================
-
 async function loadLevelLeaderboards() {
   const status = document.getElementById("projectStatus");
 
@@ -83,7 +83,11 @@ async function loadLevelLeaderboards() {
       image_url,
       project_url,
       created_at,
-      level
+      level,
+      competition_month_id,
+      competition_months (
+        status
+      )
     `);
 
   if (error) {
@@ -219,6 +223,8 @@ function createProjectCard(project, counts, user, likedProjects) {
     counts[project.id] || 0,
     user,
     likedProjects,
+    project.competition_month_id,
+    project.competition_months?.status,
   );
 
   info.appendChild(bottom);

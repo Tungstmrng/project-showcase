@@ -31,12 +31,29 @@ async function getProjectLikeData(projectIds) {
   return { user, counts, likedProjects };
 }
 
-function createProjectLikeButton(projectId, count, user, likedProjects) {
+function createProjectLikeButton(
+  projectId,
+  count,
+  user,
+  likedProjects,
+  competitionMonthId,
+  competitionMonthStatus,
+) {
   const button = document.createElement("button");
 
   button.className = "project-like-button";
 
   let liked = likedProjects.has(projectId);
+
+  // Regular projects can always be liked.
+  // Competition projects can only be liked during an active month.
+  const canLike = !competitionMonthId || competitionMonthStatus === "active";
+
+  button.disabled = !canLike;
+
+  if (!canLike) {
+    button.title = "Likes are closed for this competition month.";
+  }
 
   function updateButton() {
     button.textContent = `${liked ? "♥" : "♡"} ${count} Likes`;
@@ -47,6 +64,8 @@ function createProjectLikeButton(projectId, count, user, likedProjects) {
   updateButton();
 
   button.addEventListener("click", async () => {
+    if (!canLike) return;
+
     if (!user) {
       alert("Please log in to like this project.");
       return;
@@ -78,7 +97,7 @@ function createProjectLikeButton(projectId, count, user, likedProjects) {
       updateButton();
     }
 
-    button.disabled = false;
+    button.disabled = !canLike;
   });
 
   return button;
