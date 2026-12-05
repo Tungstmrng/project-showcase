@@ -51,8 +51,14 @@ async function loadNavbar() {
         `;
     } else {
       links += `
-            <a href="${basePath}html/add_project.html">Add Project</a>
-        `;
+        <a href="${basePath}html/project_submission.html">
+            Project Submission
+        </a>
+
+        <a href="${basePath}html/add_project.html">
+            Add Project
+        </a>
+    `;
     }
 
     links += `

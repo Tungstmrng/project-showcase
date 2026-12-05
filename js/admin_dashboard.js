@@ -1126,7 +1126,7 @@ function displayCompetitions(competitions) {
 
     const status = document.createElement("p");
     status.textContent =
-      "Competition Status: " + competition.status.toUpperCase();
+      "Submission Status: " + competition.status.toUpperCase();
 
     const duration = document.createElement("p");
     duration.textContent =
@@ -1135,7 +1135,7 @@ function displayCompetitions(competitions) {
     const monthsContainer = document.createElement("div");
 
     const monthsTitle = document.createElement("h4");
-    monthsTitle.textContent = "Monthly Rounds";
+    monthsTitle.textContent = "Submission Periods";
 
     monthsContainer.appendChild(monthsTitle);
 
@@ -1149,7 +1149,7 @@ function displayCompetitions(competitions) {
 
       const monthStatus = document.createElement("p");
 
-      monthStatus.textContent = `Month ${month.month_number}: ${month.status.toUpperCase()}`;
+      monthStatus.textContent = `Period ${month.month_number}: ${month.status.toUpperCase()}`;
 
       monthItem.appendChild(monthStatus);
 
@@ -1161,7 +1161,7 @@ function displayCompetitions(competitions) {
       if (month.status === "locked" && previousMonthClosed) {
         const startButton = document.createElement("button");
 
-        startButton.textContent = "Start Month";
+        startButton.textContent = "Open Submission Period";
         startButton.className = "start-month-button";
 
         startButton.addEventListener("click", async () => {
@@ -1179,7 +1179,7 @@ function displayCompetitions(competitions) {
       if (month.status === "active") {
         const closeButton = document.createElement("button");
 
-        closeButton.textContent = "Close Month";
+        closeButton.textContent = "Close Submission Period";
         closeButton.className = "close-month-button";
 
         closeButton.addEventListener("click", async () => {

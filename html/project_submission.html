@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Project Submission - Creations</title>
+
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/project_submission.css" />
+    <link rel="stylesheet" href="/css/project_submission.css" />
+  </head>
+
+  <body data-base-path="../" data-requires-auth="true">
+    <div id="siteNavbar"></div>
+
+    <main class="submission-container">
+      <section class="submission-header">
+        <h1>Project Submission</h1>
+        <p>Share your creativity and submit your project for review.</p>
+      </section>
+
+      <!-- Current Submission Period -->
+      <section class="submission-period-section">
+        <h2>Current Submission Period</h2>
+
+        <div id="submissionPeriodStatus">
+          Checking current submission period...
+        </div>
+      </section>
+
+      <!-- Submission Form -->
+      <section class="submission-form-section">
+        <h2>Submit Your Project</h2>
+
+        <div id="submissionFormMessage"></div>
+
+        <form id="submissionForm" hidden>
+          <label for="submissionTitle">Project Title</label>
+          <input
+            type="text"
+            id="submissionTitle"
+            placeholder="Enter your project title"
+            required
+          />
+
+          <label for="submissionCategory">Project Category</label>
+          <select id="submissionCategory" required>
+            <option value="">Select a category</option>
+            <option value="Game Development">Game Development</option>
+            <option value="Web Development">Web Development</option>
+            <option value="Mobile Development">Mobile Development</option>
+            <option value="Graphic Design">Graphic Design</option>
+            <option value="Artificial Intelligence">
+              Artificial Intelligence
+            </option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="submissionDescription">Project Description</label>
+          <textarea
+            id="submissionDescription"
+            placeholder="Describe your project..."
+            rows="5"
+            required
+          ></textarea>
+
+          <label for="submissionTechnologies">Technologies Used</label>
+          <input
+            type="text"
+            id="submissionTechnologies"
+            placeholder="e.g. HTML, CSS, JavaScript"
+            required
+          />
+
+          <label for="submissionProjectUrl">Project Link (Optional)</label>
+          <input
+            type="url"
+            id="submissionProjectUrl"
+            placeholder="https://github.com/username/project"
+          />
+
+          <label for="submissionImage">Project Image</label>
+          <input
+            type="file"
+            id="submissionImage"
+            accept="image/png, image/jpeg"
+            required
+          />
+
+          <button type="submit">Submit for Review</button>
+        </form>
+      </section>
+
+      <!-- Submission History -->
+      <section class="submission-history-section">
+        <h2>My Submissions</h2>
+
+        <div id="mySubmissionList">Loading your submissions...</div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/project_submission.js"></script>
+  </body>
+</html>

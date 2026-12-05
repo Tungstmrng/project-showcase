@@ -2311,3 +2311,220 @@ body[data-base-path="../"] #myProjectList button:disabled {
   margin: 12px 12px 0;
   width: fit-content;
 }
+
+/* =========================================
+   UNIFIED PROJECT CARD DESIGN
+========================================= */
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #ece8f0;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.05);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(40, 25, 55, 0.1);
+}
+
+/* Consistent project image */
+.project-card > img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  padding: 8px;
+  background: #f7f5f9;
+}
+
+/* Project information */
+.project-card .project-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 20px;
+}
+
+.project-card .project-info h3 {
+  margin: 0 0 10px;
+  color: #29252f;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.project-card .project-author {
+  margin: 0 0 8px;
+  color: #7045a5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-card .project-info > p:not(.project-author) {
+  margin: 5px 0;
+  color: #77717f;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Technology and visit button */
+.project-card .project-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.project-card .project-tech {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.project-card .link-button {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  color: #ffffff;
+  background: #252525;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: 0.25s ease;
+}
+
+.project-card .link-button:hover {
+  color: #ffffff;
+  background: #7045a5;
+  transform: translateY(-2px);
+}
+
+/* Like button placement */
+.project-card .project-like-button {
+  align-self: flex-start;
+  margin-top: 15px;
+}
+
+/* Mobile card adjustment */
+@media (max-width: 600px) {
+  .project-card > img {
+    height: 200px;
+  }
+
+  .project-card .project-info {
+    padding: 17px;
+  }
+
+  .project-card .project-bottom {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================
+   PROJECT SUBMISSION ANNOUNCEMENT
+========================================= */
+
+.submission-announcement {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 30px auto 0;
+  padding: 24px 30px;
+  background: linear-gradient(135deg, #f4edfc, #ffffff);
+  border: 1px solid #e5d8f3;
+  border-left: 5px solid #7045a5;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.05);
+}
+
+.submission-announcement[hidden] {
+  display: none;
+}
+
+.announcement-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 55px;
+  height: 55px;
+  background: #eadcf8;
+  border-radius: 50%;
+  font-size: 26px;
+}
+
+.announcement-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.announcement-label {
+  color: #7045a5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.announcement-content h2 {
+  margin: 7px 0;
+  color: #29252f;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.announcement-content p {
+  margin: 0 0 9px;
+  color: #77717d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.announcement-period {
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .submission-announcement {
+    align-items: flex-start;
+    gap: 13px;
+    margin: 20px 15px 0;
+    padding: 18px;
+  }
+
+  .announcement-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 21px;
+  }
+
+  .announcement-content h2 {
+    font-size: 17px;
+  }
+
+  .announcement-content p {
+    font-size: 13px;
+  }
+}

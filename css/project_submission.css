@@ -1,0 +1,270 @@
+/* ========================================
+   PROJECT SUBMISSION PAGE
+======================================== */
+
+.submission-container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 45px auto;
+  padding-bottom: 40px;
+}
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+.submission-header {
+  margin-bottom: 35px;
+}
+
+.submission-header h1 {
+  font-size: 32px;
+  color: #2d2933;
+  margin-bottom: 10px;
+}
+
+.submission-header p {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   GENERAL SECTIONS
+======================================== */
+
+.submission-period-section,
+.submission-form-section,
+.submission-history-section {
+  background: #fff;
+  padding: 28px;
+  margin-bottom: 25px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.submission-container h2 {
+  color: #302b36;
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+/* ========================================
+   SUBMISSION PERIOD
+======================================== */
+
+#submissionPeriodStatus {
+  padding: 16px 20px;
+  background: #f1eafa;
+  color: #65409a;
+  border-left: 4px solid #7045a0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* ========================================
+   FORM
+======================================== */
+
+#submissionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#submissionForm label {
+  color: #39333f;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+#submissionForm input,
+#submissionForm select,
+#submissionForm textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+#submissionForm input:focus,
+#submissionForm select:focus,
+#submissionForm textarea:focus {
+  outline: none;
+  border-color: #7045a0;
+  box-shadow: 0 0 0 3px rgba(112, 69, 160, 0.12);
+}
+
+#submissionForm textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+#submissionForm input[type="file"] {
+  padding: 10px;
+  background: #faf9fc;
+  cursor: pointer;
+}
+
+#submissionForm input[type="file"]::file-selector-button {
+  background: #eee5f7;
+  color: #65409a;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+#submissionForm button {
+  margin-top: 12px;
+  padding: 13px 20px;
+  background: #7045a0;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+#submissionForm button:hover {
+  background: #593581;
+  transform: translateY(-1px);
+}
+
+#submissionForm button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========================================
+   FORM MESSAGES
+======================================== */
+
+#submissionFormMessage {
+  margin-bottom: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   SUBMISSION HISTORY
+======================================== */
+
+#mySubmissionList {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Submission cards */
+
+#mySubmissionList > div {
+  padding: 22px;
+  border: 1px solid #e9e4ef;
+  border-radius: 12px;
+  background: #fff;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+#mySubmissionList > div:hover {
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+#mySubmissionList h3 {
+  color: #302b36;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+#mySubmissionList p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 7px 0;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 768px) {
+  .submission-container {
+    width: 92%;
+    margin: 25px auto;
+  }
+
+  .submission-header h1 {
+    font-size: 27px;
+  }
+
+  .submission-period-section,
+  .submission-form-section,
+  .submission-history-section {
+    padding: 20px;
+  }
+
+  .submission-container h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 480px) {
+  .submission-container {
+    width: 94%;
+    margin: 20px auto;
+  }
+
+  .submission-header h1 {
+    font-size: 24px;
+  }
+
+  .submission-header p {
+    font-size: 14px;
+  }
+
+  .submission-period-section,
+  .submission-form-section,
+  .submission-history-section {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  #submissionForm input,
+  #submissionForm select,
+  #submissionForm textarea {
+    font-size: 14px;
+  }
+
+  #submissionForm button {
+    width: 100%;
+  }
+
+  #mySubmissionList > div {
+    padding: 16px;
+  }
+}
+
+#submissionForm[hidden] {
+  display: none !important;
+}

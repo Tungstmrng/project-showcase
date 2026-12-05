@@ -115,3 +115,65 @@ async function loadFeaturedProjects() {
 }
 
 loadFeaturedProjects();
+
+async function loadSubmissionAnnouncement() {
+  const announcement = document.getElementById("submissionAnnouncement");
+
+  if (!announcement) return;
+
+  const title = document.getElementById("announcementTitle");
+  const message = document.getElementById("announcementMessage");
+  const period = document.getElementById("announcementPeriod");
+
+  const { data: activeMonth, error } = await supabaseClient
+    .from("competition_months")
+    .select("month_number")
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error loading submission announcement:", error);
+    announcement.hidden = true;
+    return;
+  }
+
+  // Hide announcement when no submission period is active
+  if (!activeMonth) {
+    announcement.hidden = true;
+    return;
+  }
+
+  title.textContent = "A New Project Submission Period Has Started!";
+  message.textContent =
+    "Share your creativity and show everyone what you have been learning.";
+
+  period.textContent = `Currently Open: Month ${activeMonth.month_number}`;
+
+  announcement.hidden = false;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Load the current submission period
+  loadSubmissionAnnouncement();
+
+  // Listen for changes in competition_months
+  supabaseClient
+    .channel("submission-period-updates")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "competition_months",
+      },
+      (payload) => {
+        console.log("Submission period updated:", payload);
+
+        // Refresh the announcement
+        loadSubmissionAnnouncement();
+      },
+    )
+    .subscribe((status) => {
+      console.log("Submission Realtime Status:", status);
+    });
+});
