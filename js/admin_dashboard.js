@@ -1,15 +1,6 @@
 const requestList = document.getElementById("requestList");
 const message = document.getElementById("message");
 const refreshButton = document.getElementById("refreshButton");
-const studentSubmissionList = document.getElementById("studentSubmissionList");
-
-const submissionReviewMessage = document.getElementById(
-  "submissionReviewMessage",
-);
-
-const refreshSubmissionsButton = document.getElementById(
-  "refreshSubmissionsButton",
-);
 
 const competitionForm = document.getElementById("competitionForm");
 const competitionName = document.getElementById("competitionName");
@@ -205,97 +196,129 @@ async function loadStudentSubmissions() {
 }
 
 // Display student submissions
+
 function displayStudentSubmissions(submissions, profileMap) {
   studentSubmissionList.innerHTML = "";
+  studentSubmissionList.className = "student-submission-list";
 
   if (!submissions || submissions.length === 0) {
     studentSubmissionList.textContent = "No student submissions found.";
     return;
   }
 
-  studentSubmissionList.className = "request-list";
-
   submissions.forEach((submission) => {
     const profile = profileMap.get(submission.user_id);
 
+    // Main card
     const card = document.createElement("div");
-    card.className = "request-card";
+    card.className = "student-submission-card";
+
+    // Card header
+    const header = document.createElement("div");
+    header.className = "submission-card-header";
 
     const title = document.createElement("h3");
     title.textContent = submission.title;
 
-    const student = document.createElement("p");
-    student.textContent =
-      "Student: " + (profile?.full_name || "Unknown student");
-
-    const level = document.createElement("p");
-    level.textContent = "Level: " + (profile?.level || "Unknown level");
-
-    const category = document.createElement("p");
-    category.textContent = "Category: " + submission.category;
-
-    const description = document.createElement("p");
-    description.textContent = submission.description;
-
-    const technologies = document.createElement("p");
-    technologies.textContent =
-      "Technologies: " + (submission.technologies || []).join(", ");
-
-    const date = document.createElement("p");
-    date.textContent =
-      "Submitted: " + new Date(submission.created_at).toLocaleString();
-
-    const status = document.createElement("p");
-    status.className = "request-status";
+    const status = document.createElement("span");
+    status.className = "submission-status";
     status.dataset.status = submission.status;
-    status.textContent = "Status: " + submission.status.toUpperCase();
+    status.textContent = submission.status.toUpperCase();
 
-    card.append(
-      title,
-      student,
-      level,
-      category,
-      description,
-      technologies,
-      date,
-      status,
-    );
+    header.append(title, status);
+
+    // Main content
+    const content = document.createElement("div");
+    content.className = "submission-card-content";
 
     // Project image
     if (submission.image_url) {
+      const imageWrapper = document.createElement("div");
+      imageWrapper.className = "submission-image-wrapper";
+
       const image = document.createElement("img");
       image.src = submission.image_url;
       image.alt = submission.title;
-      image.style.maxWidth = "250px";
-      image.style.display = "block";
-      image.style.margin = "10px 0";
       image.loading = "lazy";
 
-      card.appendChild(image);
+      imageWrapper.appendChild(image);
+      content.appendChild(imageWrapper);
     }
 
-    // Project URL
+    // Project information
+    const details = document.createElement("div");
+    details.className = "submission-details";
+
+    const student = document.createElement("p");
+    student.innerHTML = "<strong>Student:</strong> ";
+    student.append(
+      document.createTextNode(profile?.full_name || "Unknown student"),
+    );
+
+    const level = document.createElement("p");
+    level.innerHTML = "<strong>Level:</strong> ";
+    level.append(document.createTextNode(profile?.level || "Unknown level"));
+
+    const category = document.createElement("p");
+    category.innerHTML = "<strong>Category:</strong> ";
+    category.append(document.createTextNode(submission.category));
+
+    const description = document.createElement("p");
+    description.className = "submission-description";
+    description.textContent = submission.description;
+
+    const technologies = document.createElement("p");
+    technologies.innerHTML = "<strong>Technologies:</strong> ";
+    technologies.append(
+      document.createTextNode(
+        (submission.technologies || []).join(", ") || "Not specified",
+      ),
+    );
+
+    const date = document.createElement("p");
+    date.className = "submission-date";
+    date.textContent =
+      "Submitted: " + new Date(submission.created_at).toLocaleString();
+
+    details.append(student, level, category, description, technologies, date);
+
+    content.appendChild(details);
+
+    // Project link
     if (submission.project_url) {
       const projectLink = document.createElement("a");
       projectLink.href = submission.project_url;
       projectLink.textContent = "View Project";
       projectLink.target = "_blank";
       projectLink.rel = "noopener noreferrer";
+      projectLink.className = "submission-project-link";
 
-      card.appendChild(projectLink);
+      details.appendChild(projectLink);
     }
 
-    // Review note
+    // Admin review feedback
     if (submission.review_note) {
-      const reviewNote = document.createElement("p");
-      reviewNote.textContent = "Review Note: " + submission.review_note;
-      card.appendChild(reviewNote);
+      const reviewSection = document.createElement("div");
+      reviewSection.className = "submission-review-note";
+
+      const reviewTitle = document.createElement("strong");
+      reviewTitle.textContent = "Admin Review";
+
+      const reviewText = document.createElement("p");
+      reviewText.textContent = submission.review_note;
+
+      reviewSection.append(reviewTitle, reviewText);
+      card.appendChild(header);
+      card.appendChild(content);
+      card.appendChild(reviewSection);
+    } else {
+      card.append(header, content);
     }
 
     // Review buttons for pending submissions
     if (submission.status === "pending") {
       const actions = document.createElement("div");
-      actions.className = "request-actions";
+      actions.className = "submission-actions";
 
       const approveButton = document.createElement("button");
       approveButton.type = "button";
@@ -426,9 +449,6 @@ async function reviewRequest(requestId, newStatus) {
 
 // Refresh button
 refreshButton.addEventListener("click", loadRequests);
-if (refreshSubmissionsButton) {
-  refreshSubmissionsButton.addEventListener("click", loadStudentSubmissions);
-}
 
 // Initialize dashboard
 async function initializeDashboard() {
@@ -437,7 +457,6 @@ async function initializeDashboard() {
   if (isAdmin) {
     await loadDashboardStats();
     await loadRequests();
-    await loadStudentSubmissions();
     await loadAdminProjects();
     await loadRecentProjects();
     await loadActivityLogs();
@@ -921,32 +940,6 @@ categoryFilter.addEventListener("change", () => {
 statusFilter.addEventListener("change", () => {
   displayAdminProjects(allAdminProjects);
 });
-
-async function logAdminActivity(action, details) {
-  console.log("Attempting to save activity:", action, details);
-  console.log("Current user:", currentUser);
-  console.log("Admin verified:", isAdminVerified);
-
-  if (!currentUser || !isAdminVerified) {
-    console.error("Activity log stopped: Admin not verified.");
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("admin_activity_logs")
-    .insert({
-      user_id: currentUser.id,
-      action: action,
-      details: details,
-    })
-    .select();
-
-  if (error) {
-    console.error("Failed to save admin activity:", error);
-  } else {
-    console.log("Activity successfully saved:", data);
-  }
-}
 
 async function logAdminActivity(action, details) {
   if (!currentUser || !isAdminVerified) return;

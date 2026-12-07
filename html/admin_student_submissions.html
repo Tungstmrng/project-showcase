@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Student Submissions | Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+  </head>
+
+  <body data-base-path="../">
+    <div id="siteNavbar"></div>
+
+    <main class="admin-content">
+      <header class="admin-header">
+        <div>
+          <p class="admin-breadcrumb">Administration / Student Submissions</p>
+          <h1>Student Submissions</h1>
+          <p>Review and manage projects submitted by students.</p>
+        </div>
+      </header>
+
+      <section class="admin-section">
+        <div class="request-header">
+          <div>
+            <h2>Submission Review</h2>
+            <p>View student projects and review pending submissions.</p>
+          </div>
+
+          <button id="refreshSubmissionsButton" type="button">Refresh</button>
+        </div>
+
+        <!-- Submission Statistics -->
+        <div class="submission-stats">
+          <div class="submission-stat-card">
+            <h3 id="totalSubmissions">0</h3>
+            <p>Total Submissions</p>
+          </div>
+
+          <div class="submission-stat-card">
+            <h3 id="pendingSubmissions">0</h3>
+            <p>Pending</p>
+          </div>
+
+          <div class="submission-stat-card">
+            <h3 id="approvedSubmissions">0</h3>
+            <p>Approved</p>
+          </div>
+
+          <div class="submission-stat-card">
+            <h3 id="rejectedSubmissions">0</h3>
+            <p>Rejected</p>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="submission-toolbar">
+          <input
+            type="search"
+            id="submissionSearch"
+            placeholder="Search by project title or student name..."
+          />
+        </div>
+
+        <!-- Status Filters -->
+        <div class="submission-filters">
+          <button
+            type="button"
+            class="submission-filter active"
+            data-status-filter="all"
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            class="submission-filter"
+            data-status-filter="pending"
+          >
+            Pending
+          </button>
+
+          <button
+            type="button"
+            class="submission-filter"
+            data-status-filter="approved"
+          >
+            Approved
+          </button>
+
+          <button
+            type="button"
+            class="submission-filter"
+            data-status-filter="rejected"
+          >
+            Rejected
+          </button>
+        </div>
+
+        <p id="submissionReviewMessage"></p>
+
+        <div id="studentSubmissionList" class="student-submission-list">
+          Loading student submissions...
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin_student_submissions.js"></script>
+  </body>
+</html>

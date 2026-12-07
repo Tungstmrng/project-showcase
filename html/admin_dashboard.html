@@ -7,6 +7,7 @@
     <title>Admin Dashboard | Creations</title>
 
     <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
   </head>
 
   <body data-base-path="../">
@@ -36,7 +37,7 @@
 
           <a href="#accessRequests" class="sidebar-link"> Access Requests </a>
 
-          <a href="#studentSubmissions" class="sidebar-link">
+          <a href="admin_student_submissions.html" class="sidebar-link">
             Student Submissions
           </a>
 
@@ -140,76 +141,54 @@
           <div id="requestList">Loading requests...</div>
         </section>
 
-        <!-- STUDENT SUBMISSIONS -->
-        <section class="admin-section" id="studentSubmissions">
+        <!-- PROJECT SUBMISSION MANAGEMENT -->
+        <section class="admin-section" id="competitionManagement">
           <div class="request-header">
             <div>
-              <h2>Student Submissions</h2>
-              <p>Review and manage projects submitted by students.</p>
+              <h2>Project Submission Management</h2>
+              <p>Create and manage student submission programs.</p>
             </div>
-
-            <button id="refreshSubmissionsButton">Refresh</button>
           </div>
 
-          <p id="submissionReviewMessage"></p>
+          <div class="competition-create-container">
+            <h3>Create New Submission Program</h3>
 
-          <div id="studentSubmissionList">Loading student submissions...</div>
+            <form id="competitionForm">
+              <label for="competitionName">Program Name</label>
 
-          <!-- COMPETITION MANAGEMENT -->
-          <section class="admin-section" id="competitionManagement">
-            <div class="request-header">
-              <div>
-                <h2>Project Submission Management</h2>
-                <p>
-                  Create and manage six-month student collaboration
-                  competitions.
-                </p>
-              </div>
-            </div>
+              <input
+                type="text"
+                id="competitionName"
+                placeholder="Enter program name"
+                required
+              />
 
-            <!-- CREATE COMPETITION -->
-            <div class="competition-create-container">
-              <h3>Create New Submission Program</h3>
+              <label for="competitionDuration"
+                >Submission Duration (Months)</label
+              >
 
-              <form id="competitionForm">
-                <label for="competitionName">Program Name</label>
+              <input
+                type="number"
+                id="competitionDuration"
+                placeholder="Enter duration in months"
+                min="1"
+                step="1"
+                value="6"
+                required
+              />
 
-                <input
-                  type="text"
-                  id="competitionName"
-                  placeholder="Enter competition name"
-                  required
-                />
+              <button type="submit" id="createCompetitionButton">
+                Create Program
+              </button>
 
-                <label for="competitionDuration"
-                  >Submission Duration (Months)</label
-                >
+              <p id="competitionMessage"></p>
+            </form>
+          </div>
 
-                <input
-                  type="number"
-                  id="competitionDuration"
-                  placeholder="Enter duration in months"
-                  min="1"
-                  step="1"
-                  value="6"
-                  required
-                />
-
-                <button type="submit" id="createCompetitionButton">
-                  Create Program
-                </button>
-
-                <p id="competitionMessage"></p>
-              </form>
-            </div>
-
-            <!-- COMPETITION LIST -->
-            <div class="competition-list-container">
-              <h3>Submission History</h3>
-
-              <div id="competitionList">Loading competitions...</div>
-            </div>
-          </section>
+          <div class="competition-list-container">
+            <h3>Submission History</h3>
+            <div id="competitionList">Loading submissions...</div>
+          </div>
         </section>
 
         <!-- INSERT PROJECT -->

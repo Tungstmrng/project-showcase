@@ -132,6 +132,33 @@ async function loadActiveSubmissionMonth() {
 
   submissionPeriodStatus.textContent = `Period ${activeSubmissionMonth.month_number} is currently open!`;
 
+  // Check whether the student already submitted in this period
+  const { data: existingSubmission, error: submissionError } =
+    await supabaseClient
+      .from("project_submissions")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("competition_month_id", activeSubmissionMonth.id)
+      .maybeSingle();
+
+  if (submissionError) {
+    console.error("Existing submission check error:", submissionError);
+
+    submissionPeriodStatus.textContent =
+      "Unable to check your submission status.";
+
+    submissionForm.hidden = true;
+    return;
+  }
+
+  if (existingSubmission) {
+    submissionPeriodStatus.textContent =
+      "You have already submitted a project for this period.";
+
+    submissionForm.hidden = true;
+    return;
+  }
+
   submissionForm.hidden = false;
 }
 
@@ -142,7 +169,14 @@ async function loadActiveSubmissionMonth() {
 async function loadMySubmissions() {
   const { data, error } = await supabaseClient
     .from("project_submissions")
-    .select("*")
+    .select(
+      `
+      *,
+      competition_months (
+        month_number
+      )
+    `,
+    )
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false });
 
@@ -166,21 +200,34 @@ async function loadMySubmissions() {
     const card = document.createElement("div");
     card.className = "submission-card";
 
+    // Project Title
     const title = document.createElement("h3");
     title.textContent = submission.title;
 
+    // Submission Period
+    const period = document.createElement("p");
+
+    const monthNumber = submission.competition_months?.month_number;
+
+    period.textContent = monthNumber
+      ? `Submission Period: Period ${monthNumber}`
+      : "Submission Period: Not available";
+
+    // Submission Status
     const status = document.createElement("p");
     status.textContent = "Status: " + submission.status.toUpperCase();
 
+    // Project Description
     const description = document.createElement("p");
     description.textContent = submission.description;
 
+    // Admin Feedback
     const feedback = document.createElement("p");
     feedback.textContent = submission.review_note
       ? "Admin Feedback: " + submission.review_note
       : "No feedback yet.";
 
-    card.append(title, status, description, feedback);
+    card.append(title, period, status, description, feedback);
 
     mySubmissionList.appendChild(card);
   });
@@ -336,6 +383,26 @@ if (submissionForm) {
         throw new Error(
           "The submission period has closed. You cannot submit right now.",
         );
+      }
+
+      const { data: existingSubmission, error: existingError } =
+        await supabaseClient
+          .from("project_submissions")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("competition_month_id", activeMonth.id)
+          .maybeSingle();
+
+      if (existingError) {
+        throw existingError;
+      }
+
+      if (existingSubmission) {
+        submissionFormMessage.textContent =
+          "You have already submitted a project for this period.";
+
+        submissionForm.hidden = true;
+        return;
       }
 
       // 3. Prepare image filename
