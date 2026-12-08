@@ -1106,33 +1106,61 @@ function displayCompetitions(competitions) {
   competitionList.innerHTML = "";
 
   if (competitions.length === 0) {
-    competitionList.textContent = "No competitions created yet.";
+    competitionList.textContent = "No submission programs created yet.";
     return;
   }
 
   competitions.forEach((competition) => {
     const card = document.createElement("div");
-    card.className = "request-card";
+    card.className = "competition-card";
+
+    // CARD HEADER
+    const header = document.createElement("div");
+    header.className = "competition-card-header";
 
     const title = document.createElement("h3");
     title.textContent = competition.name;
 
-    const status = document.createElement("p");
-    status.textContent =
-      "Submission Status: " + competition.status.toUpperCase();
+    const status = document.createElement("span");
+    status.className = "competition-status";
+    status.dataset.status = competition.status;
+    status.textContent = competition.status.toUpperCase();
 
-    const duration = document.createElement("p");
-    duration.textContent =
-      "Duration: " + competition.duration_months + " Months";
+    header.append(title, status);
+
+    // PROGRAM INFORMATION
+    const information = document.createElement("div");
+    information.className = "competition-information";
+
+    const duration = document.createElement("div");
+    duration.className = "competition-info-item";
+
+    duration.innerHTML = `
+      <span>Duration</span>
+      <strong>${competition.duration_months} Months</strong>
+    `;
+
+    const totalPeriods = document.createElement("div");
+    totalPeriods.className = "competition-info-item";
+
+    totalPeriods.innerHTML = `
+      <span>Total Periods</span>
+      <strong>${competition.duration_months} Periods</strong>
+    `;
+
+    information.append(duration, totalPeriods);
+
+    // SUBMISSION PERIODS
+    const periodsSection = document.createElement("div");
+    periodsSection.className = "competition-periods";
+
+    const periodsHeader = document.createElement("h4");
+    periodsHeader.textContent = "Submission Periods";
 
     const monthsContainer = document.createElement("div");
+    monthsContainer.className = "competition-months";
 
-    const monthsTitle = document.createElement("h4");
-    monthsTitle.textContent = "Submission Periods";
-
-    monthsContainer.appendChild(monthsTitle);
-
-    const months = (competition.competition_months || []).sort(
+    const months = [...(competition.competition_months || [])].sort(
       (a, b) => a.month_number - b.month_number,
     );
 
@@ -1140,21 +1168,30 @@ function displayCompetitions(competitions) {
       const monthItem = document.createElement("div");
       monthItem.className = "competition-month-item";
 
-      const monthStatus = document.createElement("p");
+      const monthInfo = document.createElement("div");
+      monthInfo.className = "competition-month-info";
 
-      monthStatus.textContent = `Period ${month.month_number}: ${month.status.toUpperCase()}`;
+      const monthName = document.createElement("strong");
+      monthName.textContent = `Period ${month.month_number}`;
 
-      monthItem.appendChild(monthStatus);
+      const monthStatus = document.createElement("span");
+      monthStatus.className = "period-status";
+      monthStatus.dataset.status = month.status;
+      monthStatus.textContent = month.status.toUpperCase();
 
-      // Check whether the previous month is closed
+      monthInfo.append(monthName, monthStatus);
+
+      const actions = document.createElement("div");
+      actions.className = "competition-month-actions";
+
       const previousMonthClosed =
         index === 0 || months[index - 1].status === "closed";
 
-      // START MONTH BUTTON
+      // OPEN PERIOD BUTTON
       if (month.status === "locked" && previousMonthClosed) {
         const startButton = document.createElement("button");
 
-        startButton.textContent = "Open Submission Period";
+        startButton.textContent = "Open Period";
         startButton.className = "start-month-button";
 
         startButton.addEventListener("click", async () => {
@@ -1165,14 +1202,14 @@ function displayCompetitions(competitions) {
           );
         });
 
-        monthItem.appendChild(startButton);
+        actions.appendChild(startButton);
       }
 
-      // CLOSE MONTH BUTTON
+      // CLOSE PERIOD BUTTON
       if (month.status === "active") {
         const closeButton = document.createElement("button");
 
-        closeButton.textContent = "Close Submission Period";
+        closeButton.textContent = "Close Period";
         closeButton.className = "close-month-button";
 
         closeButton.addEventListener("click", async () => {
@@ -1183,13 +1220,16 @@ function displayCompetitions(competitions) {
           );
         });
 
-        monthItem.appendChild(closeButton);
+        actions.appendChild(closeButton);
       }
 
+      monthItem.append(monthInfo, actions);
       monthsContainer.appendChild(monthItem);
     });
 
-    card.append(title, status, duration, monthsContainer);
+    periodsSection.append(periodsHeader, monthsContainer);
+
+    card.append(header, information, periodsSection);
 
     competitionList.appendChild(card);
   });

@@ -2528,3 +2528,200 @@ body[data-base-path="../"] #myProjectList button:disabled {
     font-size: 13px;
   }
 }
+
+/* =========================================
+   HOMEPAGE - MAIN LAYOUT IMPROVEMENTS
+========================================= */
+
+/* Apply only to the homepage */
+body[data-base-path=""] {
+  margin: 0;
+  padding: 95px 24px 40px;
+  min-height: 100vh;
+  background: #f7f6f9;
+}
+
+/* Main content container */
+.main-content {
+  width: 100%;
+  max-width: 1400px;
+  margin: 35px auto 0;
+}
+
+/* Submission announcement */
+body[data-base-path=""] .submission-announcement {
+  width: 100%;
+  max-width: 1400px;
+  margin: 25px auto 0;
+  padding: 25px 30px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(65, 40, 90, 0.06);
+}
+
+/* Homepage sections */
+body[data-base-path=""] .featured-section,
+body[data-base-path=""] .latest-section {
+  margin-bottom: 60px;
+}
+
+/* Section headings */
+body[data-base-path=""] .section-heading {
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+body[data-base-path=""] .section-heading h2 {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+
+body[data-base-path=""] .section-heading p {
+  margin-top: 5px;
+  color: #85808d;
+  font-size: 13px;
+}
+
+/* Homepage project grid */
+body[data-base-path=""] .project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  align-items: stretch;
+}
+
+/* Homepage project cards */
+body[data-base-path=""] .project-grid .project-card {
+  height: 100%;
+  border: 1px solid #eee9f3;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(40, 25, 55, 0.045);
+}
+
+body[data-base-path=""] .project-grid .project-card:hover {
+  transform: translateY(-5px);
+  border-color: #dfd0ed;
+  box-shadow: 0 12px 25px rgba(80, 50, 110, 0.1);
+}
+
+/* Project images */
+body[data-base-path=""] .project-grid .project-card > img {
+  width: 100%;
+  height: 220px;
+  padding: 10px;
+  object-fit: contain;
+  background: #f8f6fa;
+}
+
+/* Project information */
+body[data-base-path=""] .project-grid .project-info {
+  padding: 20px;
+}
+
+/* Project loading and status messages */
+body[data-base-path=""] #featuredProjectStatus,
+body[data-base-path=""] #projectStatus {
+  color: #85808d;
+  font-size: 13px;
+}
+
+/* View All button */
+body[data-base-path=""] .view-all-button {
+  padding: 11px 22px;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px rgba(112, 69, 165, 0.15);
+}
+
+body[data-base-path=""] .view-all-button:hover {
+  box-shadow: 0 6px 14px rgba(112, 69, 165, 0.22);
+}
+
+/* Homepage tablet layout */
+@media (max-width: 1000px) {
+  body[data-base-path=""] .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Homepage mobile layout */
+@media (max-width: 600px) {
+  body[data-base-path=""] {
+    padding: 145px 15px 30px;
+  }
+
+  body[data-base-path=""] .main-content {
+    margin-top: 20px;
+  }
+
+  body[data-base-path=""] .project-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  body[data-base-path=""] .section-heading {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  body[data-base-path=""] .section-heading h2 {
+    font-size: 22px;
+  }
+
+  body[data-base-path=""] .submission-announcement {
+    margin-top: 20px;
+    padding: 18px;
+  }
+
+  body[data-base-path=""] .featured-section,
+  body[data-base-path=""] .latest-section {
+    margin-bottom: 40px;
+  }
+}
+
+/* =========================================
+   HOMEPAGE LAYOUT IMPROVEMENTS
+========================================= */
+
+.main-content {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 30px 20px 60px;
+}
+
+.submission-announcement {
+  max-width: 1240px;
+  margin: 30px auto 0;
+}
+
+/* Center a single featured project */
+.project-grid:has(> .project-card:only-child) {
+  display: flex;
+  justify-content: center;
+}
+
+.project-grid:has(> .project-card:only-child) > .project-card {
+  width: 100%;
+  max-width: 390px;
+}
+
+/* Improve spacing between homepage sections */
+.featured-section,
+.latest-section {
+  margin-bottom: 60px;
+}
+
+/* Responsive homepage */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 25px 15px 40px;
+  }
+
+  .submission-announcement {
+    margin: 20px 15px 0;
+  }
+
+  .project-grid:has(> .project-card:only-child) > .project-card {
+    max-width: 100%;
+  }
+}

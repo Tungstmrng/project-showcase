@@ -46,6 +46,10 @@
           </a>
           <p class="sidebar-label">PROJECT MANAGEMENT</p>
 
+          <a href="#createStudentAccount" class="sidebar-link">
+            Create Student Account
+          </a>
+
           <a href="#insertProject" class="sidebar-link"> Insert Project </a>
 
           <a href="#manageProjects" class="sidebar-link"> Manage Projects </a>
@@ -151,38 +155,41 @@
           </div>
 
           <div class="competition-create-container">
-            <h3>Create New Submission Program</h3>
+            <div class="competition-create-header">
+              <h3>Create New Submission Program</h3>
+              <p>Set up a new program for student project submissions.</p>
+            </div>
 
-            <form id="competitionForm">
-              <label for="competitionName">Program Name</label>
+            <form id="competitionForm" class="competition-create-form">
+              <div class="competition-form-group">
+                <label for="competitionName">Program Name</label>
+                <input
+                  type="text"
+                  id="competitionName"
+                  placeholder="e.g. Monthly Project Submission"
+                  required
+                />
+              </div>
 
-              <input
-                type="text"
-                id="competitionName"
-                placeholder="Enter program name"
-                required
-              />
-
-              <label for="competitionDuration"
-                >Submission Duration (Months)</label
-              >
-
-              <input
-                type="number"
-                id="competitionDuration"
-                placeholder="Enter duration in months"
-                min="1"
-                step="1"
-                value="6"
-                required
-              />
+              <div class="competition-form-group">
+                <label for="competitionDuration">Duration (Months)</label>
+                <input
+                  type="number"
+                  id="competitionDuration"
+                  placeholder="Enter duration"
+                  min="1"
+                  step="1"
+                  value="6"
+                  required
+                />
+              </div>
 
               <button type="submit" id="createCompetitionButton">
                 Create Program
               </button>
-
-              <p id="competitionMessage"></p>
             </form>
+
+            <p id="competitionMessage"></p>
           </div>
 
           <div class="competition-list-container">
@@ -270,52 +277,71 @@
           </div>
         </section>
 
+        <!-- CREATE STUDENT ACCOUNT -->
         <section class="admin-section" id="createStudentAccount">
-          <h2>Create Student Account</h2>
-          <p>
-            Create an account for a student and assign their learning level.
-          </p>
+          <div class="request-header">
+            <div>
+              <h2>Create Student Account</h2>
+              <p>
+                Create an account for a student and assign their learning level.
+              </p>
+            </div>
+          </div>
 
-          <form id="createStudentForm">
-            <label for="studentUsername">Username</label>
-            <input
-              type="text"
-              id="studentUsername"
-              placeholder="Enter student username"
-              required
-            />
+          <div class="student-account-container">
+            <form id="createStudentForm">
+              <div class="student-account-form-grid">
+                <div class="student-account-field">
+                  <label for="studentUsername">Username</label>
+                  <input
+                    type="text"
+                    id="studentUsername"
+                    placeholder="Enter student username"
+                    required
+                  />
+                </div>
 
-            <label for="studentFullName">Full Name</label>
-            <input
-              type="text"
-              id="studentFullName"
-              placeholder="Enter student's full name"
-              required
-            />
+                <div class="student-account-field">
+                  <label for="studentFullName">Full Name</label>
+                  <input
+                    type="text"
+                    id="studentFullName"
+                    placeholder="Enter student's full name"
+                    required
+                  />
+                </div>
 
-            <label for="studentPassword">Password</label>
-            <input
-              type="password"
-              id="studentPassword"
-              placeholder="Enter temporary password"
-              required
-            />
+                <div class="student-account-field">
+                  <label for="studentPassword">Password</label>
+                  <input
+                    type="password"
+                    id="studentPassword"
+                    placeholder="Enter temporary password"
+                    required
+                  />
+                </div>
 
-            <label for="studentLevel">Student Level</label>
-            <select id="studentLevel" required>
-              <option value="">Select student level</option>
-              <option value="SD Beginner">SD Beginner</option>
-              <option value="SD Advanced">SD Advanced</option>
-              <option value="SMP">SMP</option>
-              <option value="SMA">SMA</option>
-            </select>
+                <div class="student-account-field">
+                  <label for="studentLevel">Student Level</label>
+                  <select id="studentLevel" required>
+                    <option value="">Select student level</option>
+                    <option value="SD Beginner">SD Beginner</option>
+                    <option value="SD Advanced">SD Advanced</option>
+                    <option value="SMP">SMP</option>
+                    <option value="SMA">SMA</option>
+                  </select>
+                </div>
+              </div>
 
-            <button type="submit" id="createStudentButton">
-              Create Student Account
-            </button>
+              <div class="student-account-form-actions">
+                <button type="submit" id="createStudentButton">
+                  Create Student Account
+                </button>
 
-            <p id="createStudentMessage"></p>
-          </form>
+                <p id="createStudentMessage"></p>
+              </div>
+            </form>
+          </div>
         </section>
 
         <!-- MANAGE PROJECTS -->
@@ -387,7 +413,7 @@
 
       // Highlight the currently visible dashboard section
       const sidebarLinks = document.querySelectorAll(".admin-sidebar a");
-      const sections = document.querySelectorAll(".admin-section");
+      const sections = document.querySelectorAll("#overview, .admin-section");
 
       function updateActiveMenu() {
         let currentSection = "";

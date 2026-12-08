@@ -772,3 +772,720 @@
     padding: 16px;
   }
 }
+
+/* =========================================
+   ADMIN DASHBOARD MAIN LAYOUT
+========================================= */
+
+/* Main Layout */
+
+.admin-layout {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 80px);
+  background: #f8f7fa;
+}
+
+/* Sidebar */
+
+.admin-sidebar {
+  width: 250px;
+  min-width: 250px;
+  min-height: calc(100vh - 80px);
+  padding: 25px 18px;
+  background: #ffffff;
+  border-right: 1px solid #ece6f2;
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 5px 12px 25px;
+  border-bottom: 1px solid #eee8f3;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+  color: #7445a5;
+  font-size: 23px;
+}
+
+.sidebar-brand p {
+  margin: 5px 0 0;
+  color: #99929f;
+  font-size: 12px;
+}
+
+/* Sidebar Navigation */
+
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.sidebar-label {
+  margin: 18px 12px 8px;
+  color: #a29aa9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #625b69;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: #7445a5;
+  background: #f3edf9;
+}
+
+/* Sidebar Footer */
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 20px 12px 5px;
+  border-top: 1px solid #eee8f3;
+}
+
+.sidebar-footer a {
+  color: #7445a5;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Main Content */
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+}
+
+/* Dashboard Header */
+
+.admin-header {
+  padding: 28px 30px;
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 14px;
+}
+
+.admin-breadcrumb {
+  margin: 0 0 8px;
+  color: #99929f;
+  font-size: 12px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  color: #34263f;
+  font-size: 27px;
+}
+
+.admin-header p:last-child {
+  margin: 8px 0 0;
+  color: #777080;
+  font-size: 13px;
+}
+
+/* Dashboard Sections */
+
+.admin-overview,
+.admin-section {
+  padding: 25px;
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 14px;
+}
+
+.admin-overview h2,
+.admin-section h2 {
+  margin: 0 0 8px;
+  color: #34263f;
+  font-size: 19px;
+}
+
+.admin-overview > p,
+.admin-section > p {
+  color: #777080;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Dashboard Statistics */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+.stat-card:hover {
+  border-color: #d8c6e8;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(65, 40, 90, 0.06);
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #f3edf9;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.stat-card h3 {
+  margin: 0 0 5px;
+  color: #7445a5;
+  font-size: 25px;
+}
+
+.stat-card p {
+  margin: 0;
+  color: #777080;
+  font-size: 12px;
+}
+
+/* Mobile Navigation Controls */
+
+.admin-nav-checkbox {
+  display: none;
+}
+
+.admin-menu-button {
+  display: none;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1100px) {
+  .admin-sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .admin-content {
+    padding: 22px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-menu-button {
+    display: inline-block;
+    margin: 15px;
+    padding: 11px 16px;
+    background: #7445a5;
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 260px;
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .admin-nav-checkbox:checked ~ .admin-sidebar {
+    transform: translateX(0);
+  }
+
+  .admin-content {
+    padding: 15px;
+  }
+
+  .admin-header {
+    padding: 22px;
+  }
+
+  .admin-overview,
+  .admin-section {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-header h1 {
+    font-size: 22px;
+  }
+
+  .admin-overview,
+  .admin-section {
+    padding: 16px;
+  }
+}
+/* Fix Admin Sidebar Link Visibility */
+
+.admin-sidebar .sidebar-link {
+  display: block;
+  color: #625b69;
+  opacity: 1;
+  padding: 12px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.admin-sidebar .sidebar-link:hover {
+  background: #f5effa;
+  color: #7445a5;
+}
+
+.admin-sidebar .sidebar-link.active {
+  background: #f1e8f8;
+  color: #7445a5;
+  font-weight: 700;
+}
+
+/* =========================================
+   PROJECT SUBMISSION MANAGEMENT
+========================================= */
+
+/* Program List */
+
+#competitionList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Program Card */
+
+.competition-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e9e2ef;
+  border-radius: 14px;
+  transition: 0.2s ease;
+}
+
+.competition-card:hover {
+  transform: translateY(-2px);
+  border-color: #d8c6e8;
+  box-shadow: 0 8px 20px rgba(65, 40, 90, 0.07);
+}
+
+/* Card Header */
+
+.competition-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.competition-card-header h3 {
+  margin: 0;
+  color: #34263f;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+/* Overall Status */
+
+.competition-status,
+.period-status {
+  display: inline-block;
+  width: fit-content;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.competition-status[data-status="active"] {
+  color: #287a42;
+  background: #e4f5e9;
+}
+
+.competition-status[data-status="completed"] {
+  color: #777080;
+  background: #f0edf3;
+}
+
+/* Program Information */
+
+.competition-information {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.competition-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px;
+  background: #faf8fc;
+  border-radius: 9px;
+}
+
+.competition-info-item span {
+  color: #88808f;
+  font-size: 11px;
+}
+
+.competition-info-item strong {
+  color: #49315e;
+  font-size: 15px;
+}
+
+/* Submission Periods */
+
+.competition-periods {
+  padding-top: 18px;
+  border-top: 1px solid #f0ecf3;
+}
+
+.competition-periods h4 {
+  margin: 0 0 14px;
+  color: #49315e;
+  font-size: 14px;
+}
+
+.competition-months {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.competition-month-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: #faf9fb;
+  border: 1px solid #f0ecf3;
+  border-radius: 9px;
+}
+
+.competition-month-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.competition-month-info strong {
+  color: #34263f;
+  font-size: 12px;
+}
+
+/* Period Status */
+
+.period-status[data-status="active"] {
+  color: #287a42;
+  background: #e4f5e9;
+}
+
+.period-status[data-status="closed"] {
+  color: #777080;
+  background: #eeeaf2;
+}
+
+.period-status[data-status="locked"] {
+  color: #a66b00;
+  background: #fff3d8;
+}
+
+/* Period Actions */
+
+.competition-month-actions button {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.start-month-button {
+  color: #ffffff;
+  background: #7445a5;
+}
+
+.close-month-button {
+  color: #b33b3b;
+  background: #fce8e8;
+}
+
+.competition-month-actions button:hover {
+  opacity: 0.8;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  #competitionList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .competition-card {
+    padding: 16px;
+  }
+
+  .competition-month-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .competition-information {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =========================================
+   CREATE SUBMISSION PROGRAM FORM
+========================================= */
+
+.competition-create-container {
+  padding: 22px;
+  margin-top: 20px;
+  margin-bottom: 25px;
+  background: #faf8fc;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+}
+
+.competition-create-header {
+  margin-bottom: 20px;
+}
+
+.competition-create-header h3 {
+  margin: 0 0 6px;
+  color: #34263f;
+  font-size: 16px;
+}
+
+.competition-create-header p {
+  margin: 0;
+  color: #88808f;
+  font-size: 12px;
+}
+
+.competition-create-form {
+  display: grid;
+  grid-template-columns: 1fr 200px auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.competition-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.competition-form-group label {
+  color: #49315e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.competition-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #e5ddeb;
+  border-radius: 8px;
+  background: #ffffff;
+  outline: none;
+  font-size: 13px;
+}
+
+.competition-form-group input:focus {
+  border-color: #7445a5;
+  box-shadow: 0 0 0 3px rgba(116, 69, 165, 0.1);
+}
+
+#createCompetitionButton {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #7445a5;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#createCompetitionButton:hover {
+  background: #60368f;
+}
+
+#competitionMessage {
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+  .competition-create-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #createCompetitionButton {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 500px) {
+  .competition-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  #createCompetitionButton {
+    grid-column: auto;
+  }
+}
+/* =========================================
+   CREATE STUDENT ACCOUNT
+========================================= */
+
+.student-account-container {
+  margin-top: 20px;
+  padding: 24px;
+  background: #faf8fc;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+}
+
+.student-account-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.student-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-account-field label {
+  color: #49315e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.student-account-field input,
+.student-account-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #e5ddeb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #34263f;
+  font-size: 13px;
+  outline: none;
+}
+
+.student-account-field input:focus,
+.student-account-field select:focus {
+  border-color: #7445a5;
+  box-shadow: 0 0 0 3px rgba(116, 69, 165, 0.1);
+}
+
+.student-account-form-actions {
+  margin-top: 22px;
+}
+
+.student-account-form-actions button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #7445a5;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.student-account-form-actions button:hover {
+  background: #60378d;
+}
+
+#createStudentMessage {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .student-account-container {
+    padding: 16px;
+  }
+
+  .student-account-form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .student-account-form-actions button {
+    width: 100%;
+  }
+}
