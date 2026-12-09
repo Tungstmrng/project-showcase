@@ -72,16 +72,39 @@ async function loadNavbar() {
   }
 
   navbarContainer.innerHTML = `
-        <div class="heading">
-            <div class="title">
-                <a href="${basePath}index.html">Creations</a>
-            </div>
-
-            <nav class="navbar">
-                ${links}
-            </nav>
+    <div class="heading">
+        <div class="title">
+            <a href="${basePath}index.html">Creations</a>
         </div>
-    `;
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle"
+            type="button" aria-label="Toggle navigation"
+            aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="navbar" id="mainNavbar">
+            ${links}
+        </nav>
+    </div>
+  `;
+
+  const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+  const mainNavbar = document.getElementById("mainNavbar");
+
+  if (mobileMenuToggle && mainNavbar) {
+    mobileMenuToggle.onclick = function () {
+      console.log("Hamburger clicked!");
+
+      mainNavbar.classList.toggle("mobile-menu-open");
+
+      const isOpen = mainNavbar.classList.contains("mobile-menu-open");
+
+      mobileMenuToggle.setAttribute("aria-expanded", isOpen);
+    };
+  }
 
   // Highlight current page
   const currentPage = window.location.pathname.split("/").pop();

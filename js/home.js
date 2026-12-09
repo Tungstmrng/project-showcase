@@ -16,7 +16,11 @@ async function loadFeaturedProjects() {
       technologies,
       image_url,
       project_url,
-      created_at
+      created_at,
+      competition_month_id,
+      competition_months (
+        status
+      )
     `,
     )
     .eq("is_top", true)
@@ -104,6 +108,8 @@ async function loadFeaturedProjects() {
       counts[project.id] || 0,
       user,
       likedProjects,
+      project.competition_month_id,
+      project.competition_months?.status,
     );
 
     info.appendChild(bottom);

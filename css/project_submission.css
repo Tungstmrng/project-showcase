@@ -268,3 +268,184 @@
 #submissionForm[hidden] {
   display: none !important;
 }
+
+/* ==========================================
+   STUDENT SUBMISSION HISTORY
+========================================== */
+
+#mySubmissionList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.submission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e9e5f5;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(65, 45, 110, 0.05);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.submission-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(65, 45, 110, 0.1);
+}
+
+/* Card Header */
+
+.submission-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.submission-card-header h3 {
+  margin: 0;
+  color: #29213d;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Status Badges */
+
+.submission-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.status-pending {
+  color: #946200;
+  background: #fff4d6;
+}
+
+.status-approved {
+  color: #18794e;
+  background: #dcfce7;
+}
+
+.status-rejected {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+/* Submission Metadata */
+
+.submission-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #817b90;
+  font-size: 13px;
+}
+
+.submission-card-description {
+  margin: 0;
+  color: #625d70;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.submission-card-category,
+.submission-card-technologies {
+  margin: 0;
+  color: #625d70;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Project Image */
+
+.submission-card-image {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Project Link */
+
+.submission-project-link {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 9px 16px;
+  color: #ffffff;
+  background: #7652c7;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.submission-project-link:hover {
+  background: #6040aa;
+}
+
+/* Admin Feedback */
+
+.submission-card-feedback {
+  margin-top: auto;
+  padding: 14px 16px;
+  background: #f7f5fc;
+  border-left: 4px solid #7652c7;
+  border-radius: 8px;
+}
+
+.submission-card-feedback strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #493477;
+  font-size: 13px;
+}
+
+.submission-card-feedback p {
+  margin: 0;
+  color: #625d70;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+  #mySubmissionList {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .submission-card {
+    padding: 18px;
+  }
+
+  .submission-card-header h3 {
+    font-size: 17px;
+  }
+
+  .submission-card-image {
+    height: 170px;
+  }
+}
+
+@media (max-width: 480px) {
+  .submission-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

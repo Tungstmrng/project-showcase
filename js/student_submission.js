@@ -10,6 +10,7 @@ let currentProfile = null;
 let currentCompetitionMonthId = null;
 
 async function checkStudentSubmission() {
+  console.log("checkStudentSubmission() started!");
   try {
     const {
       data: { user },
@@ -87,27 +88,55 @@ async function checkStudentSubmission() {
     currentCompetitionMonthId = activeMonth.id;
 
     // Check whether the student has already submitted to this competition month
-    const { data: existingSubmission, error: submissionError } =
+    const { data: existingSubmissions, error: submissionError } =
       await supabaseClient
         .from("project_submissions")
-        .select("id, status, review_note")
+        .select("id, status, review_note, created_at")
         .eq("user_id", user.id)
         .eq("competition_month_id", activeMonth.id)
-        .maybeSingle();
+        .order("created_at", { ascending: false });
 
     if (submissionError) throw submissionError;
+    console.log("Existing submissions:", existingSubmissions);
 
-    if (existingSubmission) {
-      submissionStatus.textContent = `You have already submitted a project for ${activeMonth.competitions.name} - Month ${activeMonth.month_number}. Status: ${existingSubmission.status.toUpperCase()}.`;
+    console.log(
+      "Submission statuses:",
+      existingSubmissions.map((submission) => submission.status),
+    );
 
-      if (existingSubmission.review_note) {
-        submissionStatus.textContent += ` Admin note: ${existingSubmission.review_note}`;
+    // Check whether there is a pending or approved submission
+    const activeSubmission = existingSubmissions.find((submission) =>
+      ["pending", "approved"].includes(submission.status.toLowerCase()),
+    );
+
+    if (activeSubmission) {
+      submissionStatus.textContent = `You have already submitted a project for ${activeMonth.competitions.name} - Month ${activeMonth.month_number}. Status: ${activeSubmission.status.toUpperCase()}.`;
+
+      if (activeSubmission.review_note) {
+        submissionStatus.textContent += ` Admin note: ${activeSubmission.review_note}`;
       }
 
       studentProjectForm.hidden = true;
       return;
     }
 
+    // Check the most recent rejected submission
+    const rejectedSubmission = existingSubmissions.find(
+      (submission) => submission.status.toLowerCase() === "rejected",
+    );
+
+    if (rejectedSubmission) {
+      submissionStatus.textContent = `Your previous submission for ${activeMonth.competitions.name} - Month ${activeMonth.month_number} was rejected. You can submit a revised project.`;
+
+      if (rejectedSubmission.review_note) {
+        submissionStatus.textContent += ` Admin feedback: ${rejectedSubmission.review_note}`;
+      }
+
+      studentProjectForm.hidden = false;
+      return;
+    }
+
+    // First-time submission
     submissionStatus.textContent = `Welcome, ${profile.full_name}! You can submit one project for ${activeMonth.competitions.name} - Month ${activeMonth.month_number}.`;
 
     studentProjectForm.hidden = false;
@@ -289,3 +318,6 @@ if (studentProjectForm) {
 }
 
 checkStudentSubmission();
+document.addEventListener("DOMContentLoaded", () => {
+  checkStudentSubmission();
+});

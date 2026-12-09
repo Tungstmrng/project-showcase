@@ -133,14 +133,56 @@ async function loadActiveSubmissionMonth() {
   submissionPeriodStatus.textContent = `Period ${activeSubmissionMonth.month_number} is currently open!`;
 
   // Check whether the student already submitted in this period
-  const { data: existingSubmission, error: submissionError } =
+  // Check the student's previous submissions for this period
+  const { data: existingSubmissions, error: submissionError } =
     await supabaseClient
       .from("project_submissions")
-      .select("id")
+      .select("id, status, review_note, created_at")
       .eq("user_id", currentUser.id)
       .eq("competition_month_id", activeSubmissionMonth.id)
-      .maybeSingle();
+      .order("created_at", { ascending: false });
 
+  if (submissionError) {
+    console.error("Existing submission check error:", submissionError);
+
+    submissionPeriodStatus.textContent =
+      "Unable to check your submission status.";
+
+    submissionForm.hidden = true;
+    return;
+  }
+
+  // Find pending or approved submission
+  const activeSubmission = existingSubmissions.find((submission) =>
+    ["pending", "approved"].includes(submission.status.toLowerCase()),
+  );
+
+  if (activeSubmission) {
+    submissionPeriodStatus.textContent = `You have already submitted a project for this period. Status: ${activeSubmission.status.toUpperCase()}.`;
+
+    submissionForm.hidden = true;
+    return;
+  }
+
+  // Find the most recent rejected submission
+  const rejectedSubmission = existingSubmissions.find(
+    (submission) => submission.status.toLowerCase() === "rejected",
+  );
+
+  if (rejectedSubmission) {
+    submissionPeriodStatus.textContent =
+      "Your previous submission was rejected. You can submit a revised project.";
+
+    if (rejectedSubmission.review_note) {
+      submissionPeriodStatus.textContent += ` Admin feedback: ${rejectedSubmission.review_note}`;
+    }
+
+    submissionForm.hidden = false;
+    return;
+  }
+
+  // First-time submission
+  submissionForm.hidden = false;
   if (submissionError) {
     console.error("Existing submission check error:", submissionError);
 
@@ -182,15 +224,12 @@ async function loadMySubmissions() {
 
   if (error) {
     console.error("Submission history error:", error);
-
     mySubmissionList.textContent = "Unable to load your submissions.";
-
     return;
   }
 
   if (!data || data.length === 0) {
     mySubmissionList.textContent = "You haven't submitted any projects yet.";
-
     return;
   }
 
@@ -200,34 +239,96 @@ async function loadMySubmissions() {
     const card = document.createElement("div");
     card.className = "submission-card";
 
-    // Project Title
+    // Card header
+    const header = document.createElement("div");
+    header.className = "submission-card-header";
+
     const title = document.createElement("h3");
     title.textContent = submission.title;
 
-    // Submission Period
-    const period = document.createElement("p");
+    const status = document.createElement("span");
+    const statusValue = (submission.status || "pending").toLowerCase();
 
-    const monthNumber = submission.competition_months?.month_number;
+    status.className = `submission-status-badge status-${statusValue}`;
+    status.textContent = statusValue.toUpperCase();
 
-    period.textContent = monthNumber
-      ? `Submission Period: Period ${monthNumber}`
-      : "Submission Period: Not available";
+    header.append(title, status);
 
-    // Submission Status
-    const status = document.createElement("p");
-    status.textContent = "Status: " + submission.status.toUpperCase();
+    // Submission information
+    const meta = document.createElement("div");
+    meta.className = "submission-card-meta";
 
-    // Project Description
+    const month = document.createElement("span");
+    month.textContent = submission.competition_months?.month_number
+      ? `Month ${submission.competition_months.month_number}`
+      : "Period unavailable";
+
+    const date = document.createElement("span");
+    date.textContent = submission.created_at
+      ? new Date(submission.created_at).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "Date unavailable";
+
+    meta.append(month, date);
+
+    // Project description
     const description = document.createElement("p");
+    description.className = "submission-card-description";
     description.textContent = submission.description;
 
-    // Admin Feedback
-    const feedback = document.createElement("p");
-    feedback.textContent = submission.review_note
-      ? "Admin Feedback: " + submission.review_note
-      : "No feedback yet.";
+    // Category
+    const category = document.createElement("p");
+    category.className = "submission-card-category";
+    category.textContent = `Category: ${submission.category || "Not specified"}`;
 
-    card.append(title, period, status, description, feedback);
+    // Technologies
+    const technologies = document.createElement("p");
+    technologies.className = "submission-card-technologies";
+
+    const technologyList = Array.isArray(submission.technologies)
+      ? submission.technologies.join(", ")
+      : submission.technologies || "Not specified";
+
+    technologies.textContent = `Technologies: ${technologyList}`;
+
+    // Project image
+    if (submission.image_url) {
+      const image = document.createElement("img");
+      image.className = "submission-card-image";
+      image.src = submission.image_url;
+      image.alt = `${submission.title} project image`;
+      image.loading = "lazy";
+      card.appendChild(image);
+    }
+
+    // Project link
+    if (submission.project_url) {
+      const projectLink = document.createElement("a");
+      projectLink.className = "submission-project-link";
+      projectLink.href = submission.project_url;
+      projectLink.target = "_blank";
+      projectLink.rel = "noopener noreferrer";
+      projectLink.textContent = "View Project";
+      card.appendChild(projectLink);
+    }
+
+    // Admin feedback
+    const feedback = document.createElement("div");
+    feedback.className = "submission-card-feedback";
+
+    const feedbackTitle = document.createElement("strong");
+    feedbackTitle.textContent = "Admin Feedback";
+
+    const feedbackText = document.createElement("p");
+    feedbackText.textContent =
+      submission.review_note || "No feedback provided yet.";
+
+    feedback.append(feedbackTitle, feedbackText);
+
+    card.append(header, meta, description, category, technologies, feedback);
 
     mySubmissionList.appendChild(card);
   });
@@ -385,21 +486,24 @@ if (submissionForm) {
         );
       }
 
-      const { data: existingSubmission, error: existingError } =
+      const { data: existingSubmissions, error: existingError } =
         await supabaseClient
           .from("project_submissions")
-          .select("id")
+          .select("id, status")
           .eq("user_id", user.id)
-          .eq("competition_month_id", activeMonth.id)
-          .maybeSingle();
+          .eq("competition_month_id", activeMonth.id);
 
       if (existingError) {
         throw existingError;
       }
 
-      if (existingSubmission) {
+      const activeSubmission = existingSubmissions.find((submission) =>
+        ["pending", "approved"].includes(submission.status.toLowerCase()),
+      );
+
+      if (activeSubmission) {
         submissionFormMessage.textContent =
-          "You have already submitted a project for this period.";
+          "You already have a pending or approved submission for this period.";
 
         submissionForm.hidden = true;
         return;
@@ -474,6 +578,7 @@ if (submissionForm) {
       uploadedFilePath = null;
 
       // 10. Refresh submission history
+      await loadActiveSubmissionMonth();
       await loadMySubmissions();
     } catch (error) {
       console.error("Submission error:", error);
