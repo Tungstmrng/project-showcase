@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Creations - Student Projects</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+
+  <body data-base-path="../">
+    <div id="siteNavbar"></div>
+
+    <main class="student-projects-page">
+      <section class="student-profile-header">
+        <a href="../html/leaderboard.html" class="back-link">
+          ← Back to Leaderboard
+        </a>
+
+        <div id="studentProfile">
+          <p id="studentStatus">Loading student profile...</p>
+        </div>
+      </section>
+
+      <section class="student-projects-content">
+        <h2>Approved Projects</h2>
+
+        <p id="projectStatus">Loading projects...</p>
+
+        <div id="studentProjectList" class="project-grid"></div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/project_likes.js"></script>
+    <script src="../js/project.js"></script>
+    <script src="../js/student_projects.js"></script>
+  </body>
+</html>

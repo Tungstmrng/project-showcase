@@ -3,7 +3,7 @@ async function loadProjects() {
 
   // Special layout for the Top Projects page
   if (currentPage === "top_project.html") {
-    await loadLevelLeaderboards();
+    await loadPeriodRecaps();
     return;
   }
 
@@ -62,89 +62,138 @@ async function loadProjects() {
   });
 }
 
-async function loadLevelLeaderboards() {
+async function loadPeriodRecaps() {
   const status = document.getElementById("projectStatus");
+  const recapList = document.getElementById("periodRecapList");
 
-  const levels = [
-    { name: "SD Beginner", container: "sdBeginnerProjects" },
-    { name: "SD Advanced", container: "sdAdvancedProjects" },
-    { name: "SMP", container: "smpProjects" },
-    { name: "SMA", container: "smaProjects" },
-  ];
+  if (!recapList) return;
 
-  const { data: projects, error } = await supabaseClient.from("projects")
-    .select(`
+  recapList.innerHTML = "";
+
+  if (status) {
+    status.textContent = "Loading period recaps...";
+  }
+
+  // Get completed periods that have a saved winner.
+  const { data: periods, error } = await supabaseClient
+    .from("competition_months")
+    .select(
+      `
       id,
-      title,
-      author_name,
-      category,
-      description,
-      technologies,
-      image_url,
-      project_url,
-      created_at,
-      level,
-      competition_month_id,
-      competition_months (
-        status
+      competition_id,
+      month_number,
+      status,
+      winner_project_id,
+      winner_likes_count,
+      competitions (
+        name
+      ),
+      winner_project:projects!competition_months_winner_project_id_fkey (
+        id,
+        title,
+        author_name,
+        category,
+        description,
+        technologies,
+        image_url,
+        project_url,
+        created_at,
+        level,
+        competition_month_id
       )
-    `);
+    `,
+    )
+    .eq("status", "closed")
+    .not("winner_project_id", "is", null)
+    .order("month_number", { ascending: true });
 
   if (error) {
-    console.error("Leaderboard loading error:", error);
+    console.error("Period recap loading error:", error);
 
     if (status) {
-      status.textContent = "Failed to load leaderboards.";
+      status.textContent = "Failed to load period recaps.";
     }
 
     return;
   }
 
-  if (status) status.textContent = "";
+  if (!periods || periods.length === 0) {
+    if (status) {
+      status.textContent = "No completed period recaps are available yet.";
+    }
 
-  if (!projects || projects.length === 0) {
-    if (status) status.textContent = "No projects available.";
     return;
   }
 
-  const projectIds = projects.map((project) => project.id);
+  // Get project IDs for like button information.
+  const projectIds = periods.map((period) => period.winner_project.id);
 
   const { user, counts, likedProjects } = await getProjectLikeData(projectIds);
 
-  // Add like counts to each project
-  projects.forEach((project) => {
-    project.likeCount = counts[project.id] || 0;
-  });
+  // Group periods by submission program.
+  const groupedPeriods = {};
 
-  // Generate each level leaderboard
-  levels.forEach((level) => {
-    const container = document.getElementById(level.container);
+  periods.forEach((period) => {
+    const programName = period.competitions?.name || "Unnamed Program";
 
-    if (!container) return;
-
-    const levelProjects = projects
-      .filter((project) => project.level === level.name)
-      .sort((a, b) => b.likeCount - a.likeCount)
-      .slice(0, 3);
-
-    if (levelProjects.length === 0) {
-      container.innerHTML = "<p>No projects available for this level.</p>";
-      return;
+    if (!groupedPeriods[period.competition_id]) {
+      groupedPeriods[period.competition_id] = {
+        name: programName,
+        periods: [],
+      };
     }
 
-    levelProjects.forEach((project, index) => {
-      const card = createProjectCard(project, counts, user, likedProjects);
-
-      // Add ranking number
-      const ranking = document.createElement("div");
-      ranking.className = "project-ranking";
-      ranking.textContent = `#${index + 1}`;
-
-      card.prepend(ranking);
-
-      container.appendChild(card);
-    });
+    groupedPeriods[period.competition_id].periods.push(period);
   });
+
+  // Render each program.
+  Object.values(groupedPeriods).forEach((program) => {
+    const programSection = document.createElement("section");
+    programSection.className = "leaderboard-section period-program-section";
+
+    const heading = document.createElement("h2");
+    heading.textContent = program.name;
+
+    const description = document.createElement("p");
+    description.textContent = "Highlights from completed submission periods.";
+
+    const periodContainer = document.createElement("div");
+    periodContainer.className = "period-recap-list";
+
+    programSection.append(heading, description, periodContainer);
+
+    program.periods.forEach((period) => {
+      const monthSection = document.createElement("section");
+      monthSection.className = "period-recap-section";
+
+      const monthHeading = document.createElement("h3");
+      monthHeading.textContent = `Month ${period.month_number} Winner`;
+
+      const winner = period.winner_project;
+
+      // Use the saved like count from when the period closed.
+      counts[winner.id] = period.winner_likes_count || 0;
+
+      // Supply the period information required by createProjectCard().
+      winner.competition_month_id = period.id;
+      winner.competition_months = {
+        status: period.status,
+      };
+
+      const card = createProjectCard(winner, counts, user, likedProjects);
+
+      card.classList.add("period-winner-card");
+
+      monthSection.append(monthHeading, card);
+      periodContainer.appendChild(monthSection);
+    });
+
+    recapList.appendChild(programSection);
+  });
+
+  if (status) {
+    status.textContent = "";
+  }
 }
 
 // ========================================

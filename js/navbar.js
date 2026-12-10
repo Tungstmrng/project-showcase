@@ -35,6 +35,7 @@ async function loadNavbar() {
   let links = `
         <a href="${basePath}index.html">Home</a>
         <a href="${basePath}html/top_project.html">Top Projects</a>
+        <a href="${basePath}html/leaderboard.html">Leaderboard</a>
     `;
 
   // Logged-in navigation

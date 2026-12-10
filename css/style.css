@@ -2964,3 +2964,527 @@ body[data-base-path=""]
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+
+/* =========================================
+   STUDENT LEADERBOARD PAGE
+========================================= */
+
+.leaderboard-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 35px 60px;
+  color: #29252f;
+}
+
+.leaderboard-header {
+  margin-bottom: 30px;
+}
+
+.leaderboard-header h1 {
+  margin: 0 0 12px;
+  color: #29252f;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.leaderboard-header p {
+  max-width: 700px;
+  margin: 0;
+  color: #77717d;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.leaderboard-content {
+  width: 100%;
+}
+
+#leaderboardStatus {
+  margin: 20px 0;
+  color: #77717d;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Level sections */
+
+.leaderboard-page .leaderboard-section {
+  margin-bottom: 28px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #eee8f5;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(65, 40, 90, 0.045);
+}
+
+.leaderboard-page .leaderboard-section h2 {
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  color: #56347f;
+  border-bottom: 1px solid #eee8f5;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Student ranking list */
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: #faf8fc;
+  border: 1px solid #f0eaf5;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.leaderboard-row:hover {
+  background: #f6f0fc;
+  border-color: #dfd0ed;
+  transform: translateY(-2px);
+}
+
+/* Ranking number */
+
+.leaderboard-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  color: #7045a5;
+  background: #eadcf8;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* First place */
+
+.leaderboard-row:first-child {
+  background: #f8f1ff;
+  border-color: #dfc8f5;
+}
+
+.leaderboard-row:first-child .leaderboard-rank {
+  color: #ffffff;
+  background: #7045a5;
+}
+
+/* Student information */
+
+.leaderboard-student-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.leaderboard-student-info h3 {
+  margin: 0 0 5px;
+  color: #29252f;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-student-info p {
+  margin: 0;
+  color: #89818f;
+  font-size: 12px;
+}
+
+/* Student statistics */
+
+.leaderboard-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.leaderboard-stats strong {
+  color: #7045a5;
+  font-size: 15px;
+}
+
+.leaderboard-stats span {
+  color: #89818f;
+  font-size: 12px;
+}
+
+/* Empty level message */
+
+.leaderboard-page .leaderboard-section > p {
+  margin: 0;
+  padding: 15px;
+  color: #89818f;
+  background: #faf8fc;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  .leaderboard-page {
+    padding: 35px 20px 50px;
+  }
+
+  .leaderboard-header h1 {
+    font-size: 27px;
+  }
+
+  .leaderboard-page .leaderboard-section {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 500px) {
+  .leaderboard-page {
+    padding: 25px 15px 40px;
+  }
+
+  .leaderboard-header h1 {
+    font-size: 24px;
+  }
+
+  .leaderboard-row {
+    gap: 12px;
+    padding: 14px 12px;
+  }
+
+  .leaderboard-rank {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .leaderboard-student-info h3 {
+    font-size: 13px;
+  }
+
+  .leaderboard-stats strong {
+    font-size: 13px;
+  }
+
+  .leaderboard-stats span {
+    font-size: 11px;
+  }
+  .leaderboard-empty-state {
+    padding: 28px 15px;
+  }
+}
+
+/* =========================================
+   LEADERBOARD TOP 3 PODIUM
+========================================= */
+
+.leaderboard-podium {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 12px 8px 8px;
+}
+
+.podium-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 25px 15px;
+  background: #faf8fc;
+  border: 1px solid #eee5f5;
+  border-radius: 16px;
+  text-align: center;
+  flex: 0 1 280px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.podium-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(80, 50, 110, 0.1);
+}
+
+.podium-rank-1 {
+  min-height: 245px;
+  background: #f5edfc;
+  border: 2px solid #c7a5e8;
+}
+
+.podium-rank-2,
+.podium-rank-3 {
+  min-height: 205px;
+}
+
+.podium-medal {
+  margin-bottom: 10px;
+  font-size: 38px;
+}
+
+.podium-rank-label {
+  margin-bottom: 12px;
+  padding: 5px 13px;
+  color: #7045a5;
+  background: #eadcf8;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.podium-card h3 {
+  margin: 0 0 6px;
+  color: #29252f;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.podium-username {
+  margin: 0 0 18px;
+  color: #89818f;
+  font-size: 12px;
+}
+
+.podium-likes {
+  color: #7045a5;
+  font-size: 19px;
+}
+
+.podium-projects {
+  margin-top: 5px;
+  color: #89818f;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .leaderboard-podium {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 10px 0;
+  }
+
+  .podium-rank-1,
+  .podium-rank-2,
+  .podium-rank-3 {
+    min-height: auto;
+  }
+
+  .podium-card {
+    padding: 20px 15px;
+  }
+}
+.podium-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 12px auto;
+  border-radius: 50%;
+  background: #eee8ff;
+  color: #7044c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  border: 3px solid #d8c8ff;
+}
+
+/* Leaderboard Empty State */
+.leaderboard-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 35px 20px;
+  margin-top: 15px;
+  background: #faf8ff;
+  border: 1px dashed #d9c9f5;
+  border-radius: 14px;
+}
+
+.empty-state-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee8ff;
+  border-radius: 50%;
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.leaderboard-empty-state h3 {
+  margin: 0 0 8px;
+  color: #51347f;
+  font-size: 16px;
+}
+
+.leaderboard-empty-state p {
+  max-width: 420px;
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#studentProfile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.student-showcase-avatar {
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8054d8, #a88bea);
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Student Showcase Statistics */
+
+.student-showcase-stats {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  margin-top: 15px;
+  padding-top: 20px;
+  border-top: 1px solid #eee9f8;
+  width: 100%;
+  max-width: 350px;
+}
+
+.student-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.student-stat strong {
+  color: #7046c7;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.student-stat span {
+  color: #777184;
+  font-size: 13px;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .student-showcase-stats {
+    gap: 35px;
+  }
+}
+
+.student-projects-content {
+  margin-top: 20px;
+}
+
+.student-projects-content h2 {
+  margin-bottom: 12px;
+}
+
+.student-profile-header {
+  background: #ffffff;
+  border: 1px solid #eee9f8;
+  border-radius: 18px;
+  padding: 30px;
+  margin-bottom: 40px;
+  box-shadow: 0 4px 15px rgba(50, 30, 90, 0.05);
+}
+
+.student-projects-content .project-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 24px;
+}
+.student-projects-content .project-grid {
+  justify-content: flex-start;
+  justify-items: start;
+}
+
+.student-projects-content .project-grid .project-card {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.student-empty-state {
+  width: 100%;
+  padding: 55px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #eee9f8;
+  border-radius: 16px;
+}
+
+.student-empty-icon {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.student-empty-state h3 {
+  color: #29213a;
+  margin-bottom: 10px;
+}
+
+.student-empty-state p {
+  color: #777184;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Student Showcase Back Link */
+
+.student-profile-header .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  margin-left: -8px;
+  margin-bottom: 10px;
+  background: #f3edff;
+  color: #7046c7;
+  border: 1px solid #e8ddff;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.student-profile-header .back-link:hover {
+  background: #e9ddff;
+  color: #5932a8;
+  transform: translateX(-3px);
+}
