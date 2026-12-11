@@ -49,6 +49,7 @@ async function loadStudentProjects() {
     `,
     )
     .eq("user_id", studentId)
+    .eq("is_archived", false)
     .order("created_at", { ascending: false });
 
   if (projectsError) {

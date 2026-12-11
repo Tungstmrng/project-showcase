@@ -31,11 +31,12 @@ async function loadProjects() {
       created_at,
       is_top,
       competition_month_id,
-      competition_months (
+      competition_months!projects_competition_month_id_fkey (
         status
       )
     `,
     )
+    .eq("is_archived", false)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -99,12 +100,14 @@ async function loadPeriodRecaps() {
         project_url,
         created_at,
         level,
-        competition_month_id
+        competition_month_id,
+        is_archived
       )
     `,
     )
     .eq("status", "closed")
     .not("winner_project_id", "is", null)
+    .eq("winner_project.is_archived", false)
     .order("month_number", { ascending: true });
 
   if (error) {
@@ -117,7 +120,12 @@ async function loadPeriodRecaps() {
     return;
   }
 
-  if (!periods || periods.length === 0) {
+  const visiblePeriods = (periods || []).filter(
+    (period) =>
+      period.winner_project && period.winner_project.is_archived === false,
+  );
+
+  if (visiblePeriods.length === 0) {
     if (status) {
       status.textContent = "No completed period recaps are available yet.";
     }
@@ -126,14 +134,14 @@ async function loadPeriodRecaps() {
   }
 
   // Get project IDs for like button information.
-  const projectIds = periods.map((period) => period.winner_project.id);
+  const projectIds = visiblePeriods.map((period) => period.winner_project.id);
 
   const { user, counts, likedProjects } = await getProjectLikeData(projectIds);
 
   // Group periods by submission program.
   const groupedPeriods = {};
 
-  periods.forEach((period) => {
+  visiblePeriods.forEach((period) => {
     const programName = period.competitions?.name || "Unnamed Program";
 
     if (!groupedPeriods[period.competition_id]) {

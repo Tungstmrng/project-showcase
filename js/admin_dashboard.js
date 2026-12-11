@@ -642,38 +642,6 @@ const categoryFilter = document.getElementById("categoryFilter");
 const statusFilter = document.getElementById("statusFilter");
 
 // Load all projects from Supabase
-async function loadAdminProjects() {
-  if (!adminProjectList || !topProjectList) return;
-
-  adminProjectList.textContent = "Loading projects...";
-  topProjectList.textContent = "Loading top projects...";
-
-  const { data: projects, error } = await supabaseClient
-    .from("projects")
-    .select(
-      `
-            id,
-            title,
-            author_name,
-            category,
-            is_top,
-            created_at
-        `,
-    )
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Load admin projects error:", error);
-
-    adminProjectList.textContent = "Failed to load projects: " + error.message;
-
-    topProjectList.textContent = "Unable to load top projects.";
-    return;
-  }
-
-  allAdminProjects = projects || [];
-  displayAdminProjects(allAdminProjects);
-}
 
 async function loadDashboardStats() {
   const { count: projectCount, error: projectError } = await supabaseClient
@@ -722,6 +690,40 @@ async function loadDashboardStats() {
   if (pendingError) console.error(pendingError);
 }
 
+async function loadAdminProjects() {
+  if (!adminProjectList || !topProjectList) return;
+
+  adminProjectList.textContent = "Loading projects...";
+  topProjectList.textContent = "Loading top projects...";
+
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select(
+      `
+      id,
+      title,
+      author_name,
+      category,
+      is_top,
+      is_archived,
+      created_at
+    `,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Load admin projects error:", error);
+
+    adminProjectList.textContent = "Failed to load projects: " + error.message;
+
+    topProjectList.textContent = "Unable to load top projects.";
+    return;
+  }
+
+  allAdminProjects = projects || [];
+  displayAdminProjects(allAdminProjects);
+}
+
 function displayAdminProjects(projects) {
   adminProjectList.innerHTML = "";
   topProjectList.innerHTML = "";
@@ -747,8 +749,14 @@ function displayAdminProjects(projects) {
 
     const matchesStatus =
       !selectedStatus ||
-      (selectedStatus === "top" && project.is_top === true) ||
-      (selectedStatus === "regular" && project.is_top !== true);
+      (selectedStatus === "active" && !project.is_archived) ||
+      (selectedStatus === "archived" && project.is_archived) ||
+      (selectedStatus === "top" &&
+        project.is_top === true &&
+        !project.is_archived) ||
+      (selectedStatus === "regular" &&
+        project.is_top !== true &&
+        !project.is_archived);
 
     return matchesSearch && matchesCategory && matchesStatus;
   });
@@ -771,30 +779,52 @@ function displayAdminProjects(projects) {
     category.textContent = "Category: " + (project.category || "Uncategorized");
 
     const status = document.createElement("p");
-    status.textContent = project.is_top
-      ? "Status: Top Project"
-      : "Status: Regular Project";
 
-    const button = document.createElement("button");
-
-    if (project.is_top) {
-      button.textContent = "Remove from Top Projects";
-      button.className = "unfeature-button";
+    if (project.is_archived) {
+      status.textContent = "Status: Archived";
     } else {
-      button.textContent = "Feature Project";
-      button.className = "feature-button";
+      status.textContent = project.is_top
+        ? "Status: Top Project"
+        : "Status: Regular Project";
     }
 
-    button.addEventListener("click", () => {
-      updateTopProject(project, button);
+    const featureButton = document.createElement("button");
+
+    if (project.is_top) {
+      featureButton.textContent = "Remove from Top Projects";
+      featureButton.className = "unfeature-button";
+    } else {
+      featureButton.textContent = "Feature Project";
+      featureButton.className = "feature-button";
+    }
+
+    featureButton.disabled = project.is_archived;
+
+    featureButton.addEventListener("click", () => {
+      updateTopProject(project, featureButton);
     });
 
-    card.append(title, author, category, status, button);
+    const archiveButton = document.createElement("button");
+
+    if (project.is_archived) {
+      archiveButton.textContent = "Restore Project";
+      archiveButton.className = "restore-button";
+    } else {
+      archiveButton.textContent = "Archive Project";
+      archiveButton.className = "archive-button";
+    }
+
+    archiveButton.addEventListener("click", () => {
+      toggleProjectArchive(project, archiveButton);
+    });
+
+    card.append(title, author, category, status, featureButton, archiveButton);
+
     adminProjectList.appendChild(card);
   });
 
   const featuredProjects = projects.filter(
-    (project) => project.is_top === true,
+    (project) => project.is_top === true && !project.is_archived,
   );
 
   if (featuredProjects.length === 0) {
@@ -815,6 +845,51 @@ function displayAdminProjects(projects) {
     item.append(title, author);
     topProjectList.appendChild(item);
   });
+}
+
+async function toggleProjectArchive(project, button) {
+  const newArchiveStatus = !project.is_archived;
+
+  const action = newArchiveStatus ? "archive" : "restore";
+
+  const confirmed = confirm(
+    `Are you sure you want to ${action} "${project.title}"?`,
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  const { error } = await supabaseClient
+    .from("projects")
+    .update({
+      is_archived: newArchiveStatus,
+    })
+    .eq("id", project.id);
+
+  if (error) {
+    console.error("Project archive error:", error);
+
+    alert("Failed to update project: " + error.message);
+
+    button.disabled = false;
+    button.textContent = newArchiveStatus
+      ? "Archive Project"
+      : "Restore Project";
+
+    return;
+  }
+
+  alert(
+    newArchiveStatus
+      ? "Project archived successfully!"
+      : "Project restored successfully!",
+  );
+
+  project.is_archived = newArchiveStatus;
+
+  displayAdminProjects(allAdminProjects);
 }
 
 // Update Top Project status

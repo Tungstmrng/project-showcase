@@ -18,12 +18,13 @@ async function loadFeaturedProjects() {
       project_url,
       created_at,
       competition_month_id,
-      competition_months (
+      competition_months!projects_competition_month_id_fkey (
         status
       )
     `,
     )
     .eq("is_top", true)
+    .eq("is_archived", false)
     .order("created_at", { ascending: false })
     .limit(3);
 

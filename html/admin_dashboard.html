@@ -369,10 +369,31 @@
             </select>
 
             <select id="statusFilter">
-              <option value="">All Project Statuses</option>
+              <option value="">All Projects</option>
+              <option value="active">Active Projects</option>
+              <option value="archived">Archived Projects</option>
               <option value="top">Top Projects</option>
               <option value="regular">Regular Projects</option>
             </select>
+          </div>
+
+          <div class="bulk-project-toolbar">
+            <label class="bulk-select-label">
+              <input type="checkbox" id="selectAllProjects" />
+              Select All
+            </label>
+
+            <span id="selectedProjectCount">0 projects selected</span>
+
+            <div class="bulk-project-actions">
+              <button type="button" id="bulkArchiveButton" disabled>
+                Archive Selected
+              </button>
+
+              <button type="button" id="bulkRestoreButton" disabled>
+                Restore Selected
+              </button>
+            </div>
           </div>
 
           <div id="adminProjectList">Loading projects...</div>
