@@ -6,47 +6,50 @@ async function loadLeaderboard() {
 
   container.innerHTML = "";
 
+  if (status) status.textContent = "Loading leaderboard...";
+
+  // Get projects from closed periods only.
   const { data: projects, error } = await supabaseClient
     .from("projects")
     .select(
       `
-    id,
-    user_id,
-    level,
-    competition_months:competition_months!projects_competition_month_id_fkey!inner (
-      status
-    ),
-    project_likes (
-      id
+      id,
+      user_id,
+      level,
+      competition_months:competition_months!projects_competition_month_id_fkey!inner (
+        id,
+        competition_id,
+        month_number,
+        status,
+        competitions (
+          name
+        )
+      ),
+      project_likes (
+        id
+      )
+    `,
     )
-  `,
-    )
-    .eq("competition_months.status", "closed");
+    .eq("competition_months.status", "closed")
+    .eq("is_archived", false);
 
   if (error) {
     console.error("Projects loading error:", error);
-
-    if (status) {
-      status.textContent = "Failed to load projects.";
-    }
-
+    if (status) status.textContent = "Failed to load projects.";
     return;
   }
 
   if (!projects || projects.length === 0) {
-    if (status) {
-      status.textContent = "No leaderboard data available yet.";
-    }
-
+    if (status) status.textContent = "No leaderboard data available yet.";
     return;
   }
 
-  // Get unique student IDs
+  // Get unique student IDs.
   const studentIds = [
     ...new Set(projects.map((project) => project.user_id).filter(Boolean)),
   ];
 
-  // Retrieve student profiles separately
+  // Retrieve student profiles.
   const { data: profiles, error: profileError } = await supabaseClient
     .from("profiles")
     .select("user_id, username, full_name, level")
@@ -54,33 +57,40 @@ async function loadLeaderboard() {
 
   if (profileError) {
     console.error("Profile loading error:", profileError);
-
-    if (status) {
-      status.textContent = "Failed to load student profiles.";
-    }
-
+    if (status) status.textContent = "Failed to load student profiles.";
     return;
   }
 
-  // Create a profile lookup
   const profileMap = {};
 
-  profiles.forEach((profile) => {
+  (profiles || []).forEach((profile) => {
     profileMap[profile.user_id] = profile;
   });
 
-  // Calculate each student's total likes and projects
-  const studentScores = {};
+  // Group student scores by program.
+  const programScores = {};
 
   projects.forEach((project) => {
     const profile = profileMap[project.user_id];
+    const period = project.competition_months;
 
-    if (!profile) return;
+    if (!profile || !period) return;
+
+    const competitionId = period.competition_id;
+    const programName = period.competitions?.name || "Unnamed Program";
+
+    if (!programScores[competitionId]) {
+      programScores[competitionId] = {
+        name: programName,
+        students: {},
+      };
+    }
 
     const studentId = profile.user_id;
+    const students = programScores[competitionId].students;
 
-    if (!studentScores[studentId]) {
-      studentScores[studentId] = {
+    if (!students[studentId]) {
+      students[studentId] = {
         userId: studentId,
         username: profile.username,
         fullName: profile.full_name,
@@ -90,146 +100,152 @@ async function loadLeaderboard() {
       };
     }
 
-    studentScores[studentId].totalProjects += 1;
-
-    studentScores[studentId].totalLikes += project.project_likes?.length || 0;
+    students[studentId].totalProjects += 1;
+    students[studentId].totalLikes += project.project_likes?.length || 0;
   });
 
   const levels = ["SD Beginner", "SD Advanced", "SMP", "SMA"];
 
   if (status) status.textContent = "";
 
-  levels.forEach((level) => {
-    const levelStudents = Object.values(studentScores)
-      .filter((student) => student.level === level)
-      .sort((a, b) => {
-        return (
-          b.totalLikes - a.totalLikes ||
-          b.totalProjects - a.totalProjects ||
-          a.fullName.localeCompare(b.fullName)
-        );
-      })
-      .slice(0, 3);
+  // Render each program separately.
+  Object.values(programScores).forEach((program) => {
+    const programSection = document.createElement("section");
+    programSection.className = "leaderboard-section";
 
-    const section = document.createElement("section");
-    section.className = "leaderboard-section";
+    const programHeading = document.createElement("h2");
+    programHeading.textContent = program.name;
 
-    const heading = document.createElement("h2");
-    heading.textContent = level;
+    const programDescription = document.createElement("p");
+    programDescription.textContent =
+      "Student rankings based on completed periods in this program.";
 
-    section.appendChild(heading);
+    programSection.append(programHeading, programDescription);
 
-    if (levelStudents.length === 0) {
-      const emptyState = document.createElement("div");
-      emptyState.className = "leaderboard-empty-state";
+    // Render each education level within the program.
+    levels.forEach((level) => {
+      const levelStudents = Object.values(program.students)
+        .filter((student) => student.level === level)
+        .sort(
+          (a, b) =>
+            b.totalLikes - a.totalLikes ||
+            b.totalProjects - a.totalProjects ||
+            (a.fullName || a.username).localeCompare(b.fullName || b.username),
+        )
+        .slice(0, 3);
 
-      const emptyIcon = document.createElement("div");
-      emptyIcon.className = "empty-state-icon";
-      emptyIcon.textContent = "🏆";
+      const levelSection = document.createElement("section");
+      levelSection.className = "leaderboard-level-section";
 
-      const emptyTitle = document.createElement("h3");
-      emptyTitle.textContent = "No rankings yet";
+      const levelHeading = document.createElement("h3");
+      levelHeading.textContent = level;
 
-      const emptyDescription = document.createElement("p");
-      emptyDescription.textContent =
-        "Student rankings will appear here once approved projects from completed submission periods receive likes.";
+      levelSection.appendChild(levelHeading);
 
-      emptyState.appendChild(emptyIcon);
-      emptyState.appendChild(emptyTitle);
-      emptyState.appendChild(emptyDescription);
+      if (levelStudents.length === 0) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "leaderboard-empty-state";
 
-      section.appendChild(emptyState);
-    } else {
-      const podium = document.createElement("div");
-      podium.className = "leaderboard-podium";
+        const emptyTitle = document.createElement("h3");
+        emptyTitle.textContent = "No rankings yet";
 
-      // Arrange the podium visually: 2nd, 1st, 3rd
-      const podiumOrder = [1, 0, 2];
+        const emptyDescription = document.createElement("p");
+        emptyDescription.textContent =
+          "Student rankings will appear here once projects receive likes.";
 
-      podiumOrder.forEach((studentIndex) => {
-        const student = levelStudents[studentIndex];
+        emptyState.append(emptyTitle, emptyDescription);
+        levelSection.appendChild(emptyState);
+      } else {
+        const podium = document.createElement("div");
+        podium.className = "leaderboard-podium";
 
-        if (!student) return;
+        // Display order: 2nd, 1st, 3rd.
+        const podiumOrder = [1, 0, 2];
 
-        const rank = studentIndex + 1;
+        podiumOrder.forEach((studentIndex) => {
+          const student = levelStudents[studentIndex];
 
-        const card = document.createElement("div");
-        card.className = `podium-card podium-rank-${rank}`;
+          if (!student) return;
 
-        const medal = document.createElement("div");
-        medal.className = "podium-medal";
+          const rank = studentIndex + 1;
+          const displayName = student.fullName || student.username;
 
-        if (rank === 1) medal.textContent = "🥇";
-        else if (rank === 2) medal.textContent = "🥈";
-        else medal.textContent = "🥉";
+          const card = document.createElement("div");
+          card.className = `podium-card podium-rank-${rank}`;
 
-        const rankLabel = document.createElement("span");
-        rankLabel.className = "podium-rank-label";
-        rankLabel.textContent = `#${rank}`;
+          card.style.cursor = "pointer";
+          card.setAttribute("role", "link");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-label", `View ${displayName}'s projects`);
 
-        const avatar = document.createElement("div");
-        avatar.className = "podium-avatar";
-
-        const displayName = student.fullName || student.username;
-
-        card.style.cursor = "pointer";
-        card.setAttribute("role", "link");
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("aria-label", `View ${displayName}'s projects`);
-
-        card.addEventListener("click", () => {
-          window.location.href = `student_projects.html?id=${encodeURIComponent(student.userId)}`;
-        });
-
-        card.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
+          const openStudentProjects = () => {
             window.location.href = `student_projects.html?id=${encodeURIComponent(student.userId)}`;
-          }
+          };
+
+          card.addEventListener("click", openStudentProjects);
+
+          card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openStudentProjects();
+            }
+          });
+
+          const medal = document.createElement("div");
+          medal.className = "podium-medal";
+          medal.textContent = rank === 1 ? "🥇" : rank === 2 ? "🥈" : "🥉";
+
+          const rankLabel = document.createElement("span");
+          rankLabel.className = "podium-rank-label";
+          rankLabel.textContent = `#${rank}`;
+
+          const avatar = document.createElement("div");
+          avatar.className = "podium-avatar";
+
+          avatar.textContent = displayName
+            .split(" ")
+            .filter((word) => word.length > 0)
+            .slice(0, 2)
+            .map((word) => word[0].toUpperCase())
+            .join("");
+
+          const name = document.createElement("h3");
+          name.textContent = displayName;
+
+          const username = document.createElement("p");
+          username.className = "podium-username";
+          username.textContent = `@${student.username}`;
+
+          const likes = document.createElement("strong");
+          likes.className = "podium-likes";
+          likes.textContent = `${student.totalLikes} likes`;
+
+          const projectCount = document.createElement("span");
+          projectCount.className = "podium-projects";
+          projectCount.textContent = `${student.totalProjects} ${
+            student.totalProjects === 1 ? "project" : "projects"
+          }`;
+
+          card.append(
+            medal,
+            rankLabel,
+            avatar,
+            name,
+            username,
+            likes,
+            projectCount,
+          );
+
+          podium.appendChild(card);
         });
 
-        const initials = displayName
-          .split(" ")
-          .filter((word) => word.length > 0)
-          .slice(0, 2)
-          .map((word) => word[0].toUpperCase())
-          .join("");
+        levelSection.appendChild(podium);
+      }
 
-        avatar.textContent = initials;
+      programSection.appendChild(levelSection);
+    });
 
-        // Student name
-        const name = document.createElement("h3");
-        name.textContent = displayName;
-
-        const username = document.createElement("p");
-        username.className = "podium-username";
-        username.textContent = `@${student.username}`;
-
-        const likes = document.createElement("strong");
-        likes.className = "podium-likes";
-        likes.textContent = `${student.totalLikes} likes`;
-
-        const projects = document.createElement("span");
-        projects.className = "podium-projects";
-        projects.textContent = `${student.totalProjects} ${
-          student.totalProjects === 1 ? "project" : "projects"
-        }`;
-
-        card.appendChild(medal);
-        card.appendChild(rankLabel);
-        card.appendChild(avatar);
-        card.appendChild(name);
-        card.appendChild(username);
-        card.appendChild(likes);
-        card.appendChild(projects);
-
-        podium.appendChild(card);
-      });
-
-      section.appendChild(podium);
-    }
-
-    container.appendChild(section);
+    container.appendChild(programSection);
   });
 }
 

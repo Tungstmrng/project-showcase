@@ -932,9 +932,9 @@
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 25px;
 }
 
 .stat-card {
@@ -1487,5 +1487,354 @@
 
   .student-account-form-actions button {
     width: 100%;
+  }
+}
+
+/* =========================================
+   BULK PROJECT MANAGEMENT TOOLBAR
+========================================= */
+
+.bulk-project-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  padding: 16px 20px;
+  margin-bottom: 20px;
+
+  background: #f8f5fc;
+  border: 1px solid #e7ddf3;
+  border-radius: 12px;
+}
+
+/* Select All */
+
+.bulk-select-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #40304f;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulk-select-label input,
+.bulk-project-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: #7045a5;
+  cursor: pointer;
+}
+
+/* Selected Count */
+
+#selectedProjectCount {
+  color: #7045a5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Bulk Action Buttons */
+
+.bulk-project-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bulk-project-actions button {
+  padding: 9px 16px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Archive Button */
+
+#bulkArchiveButton {
+  background: #7045a5;
+  color: #ffffff;
+}
+
+#bulkArchiveButton:hover:not(:disabled) {
+  background: #5c368d;
+}
+
+/* Restore Button */
+
+#bulkRestoreButton {
+  background: #eee6f7;
+  color: #7045a5;
+}
+
+#bulkRestoreButton:hover:not(:disabled) {
+  background: #e2d4f1;
+}
+
+/* Disabled Buttons */
+
+.bulk-project-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Individual Project Checkbox */
+
+.bulk-project-checkbox {
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .bulk-project-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .bulk-project-actions {
+    width: 100%;
+  }
+
+  .bulk-project-actions button {
+    flex: 1;
+  }
+}
+
+/* =========================================
+   INDIVIDUAL ARCHIVE / RESTORE BUTTONS
+========================================= */
+
+.archive-project-btn,
+.restore-project-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 9px 16px;
+  margin-top: 8px;
+
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Archive */
+
+.archive-project-btn {
+  background: #f3edf9;
+  color: #7045a5;
+  border: 1px solid #dfd0ef;
+}
+
+.archive-project-btn:hover {
+  background: #7045a5;
+  color: #ffffff;
+  border-color: #7045a5;
+}
+
+/* Restore */
+
+.restore-project-btn {
+  background: #7045a5;
+  color: #ffffff;
+  border: 1px solid #7045a5;
+}
+
+.restore-project-btn:hover {
+  background: #5c368d;
+  border-color: #5c368d;
+}
+
+/* Disabled */
+
+.archive-project-btn:disabled,
+.restore-project-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ADMIN OVERVIEW - RECENT PROJECTS
+========================================= */
+
+.admin-content #recentProjectList .admin-project-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-left: 4px solid #7045a5;
+  border-radius: 12px;
+  min-height: 190px;
+  transition: all 0.25s ease;
+}
+
+.admin-content #recentProjectList .admin-project-card:hover {
+  transform: translateY(-4px);
+  border-color: #cbb5e1;
+  border-left-color: #7045a5;
+  box-shadow: 0 8px 20px rgba(90, 55, 130, 0.09);
+}
+
+/* Project title */
+.admin-content #recentProjectList .admin-project-card h3 {
+  margin-bottom: 14px;
+  color: #34263f;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Project information */
+.admin-content #recentProjectList .admin-project-card p {
+  margin: 8px 0;
+  color: #77717f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Category */
+.admin-content #recentProjectList .admin-project-card p:nth-of-type(2) {
+  color: #7045a5;
+  font-weight: 600;
+}
+
+/* Upload date */
+.admin-content #recentProjectList .admin-project-card p:nth-of-type(3) {
+  padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px solid #f0ecf3;
+  color: #99929f;
+  font-size: 12px;
+}
+
+/* Project status */
+.admin-content #recentProjectList .recent-project-top,
+.admin-content #recentProjectList .recent-project-regular {
+  display: inline-flex;
+  padding: 5px 10px;
+  margin-top: 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-content #recentProjectList .recent-project-top {
+  background: #f1e9fa;
+  color: #7045a5;
+}
+
+.admin-content #recentProjectList .recent-project-regular {
+  background: #f4f2f6;
+  color: #77717f;
+}
+
+/* PROJECT ANALYTICS */
+
+.project-analytics {
+  margin-top: 35px;
+}
+
+.project-analytics h2 {
+  color: #35234b;
+  margin-bottom: 8px;
+}
+
+.project-analytics > p {
+  color: #777;
+  margin-bottom: 20px;
+}
+
+.analytics-card {
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 13px;
+  padding: 24px;
+  height: 350px;
+  max-width: 600px;
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ADMIN OVERVIEW - STATISTICS GRID */
+
+.admin-overview .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .admin-overview .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .admin-overview .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SIMPLE STATISTICS ICONS */
+
+.admin-overview .stat-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f3edf9;
+  color: #7045a5;
+
+  border-radius: 10px;
+}
+
+.admin-overview .stat-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.admin-overview .stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .admin-overview .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 550px) {
+  .admin-overview .stats-grid {
+    grid-template-columns: 1fr !important;
   }
 }

@@ -11,6 +11,17 @@ const createCompetitionButton = document.getElementById(
 );
 const competitionDuration = document.getElementById("competitionDuration");
 
+const bulkArchiveButton = document.getElementById("bulkArchiveButton");
+const bulkRestoreButton = document.getElementById("bulkRestoreButton");
+
+bulkArchiveButton.addEventListener("click", () => {
+  bulkUpdateProjectArchive(true);
+});
+
+bulkRestoreButton.addEventListener("click", () => {
+  bulkUpdateProjectArchive(false);
+});
+
 let currentUser = null;
 let isAdminVerified = false;
 
@@ -172,6 +183,8 @@ async function loadStudentSubmissions() {
   }
 
   if (!submissions || submissions.length === 0) {
+    studentSubmissionList.innerHTML = "";
+    studentSubmissionList.className = "student-submission-list";
     studentSubmissionList.textContent = "No student submissions found.";
     return;
   }
@@ -193,6 +206,68 @@ async function loadStudentSubmissions() {
   );
 
   displayStudentSubmissions(submissions, profileMap);
+}
+
+async function loadProjectsByCategoryChart() {
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select("category")
+    .eq("is_archived", false);
+
+  if (error) {
+    console.error("Category chart error:", error);
+    return;
+  }
+
+  const categoryCounts = {};
+
+  projects.forEach((project) => {
+    const category = project.category || "Uncategorized";
+
+    categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+  });
+
+  const labels = Object.keys(categoryCounts);
+  const values = Object.values(categoryCounts);
+
+  const ctx = document
+    .getElementById("projectsByCategoryChart")
+    .getContext("2d");
+
+  if (window.categoryChartInstance instanceof Chart) {
+    window.projectsByCategoryChart.destroy();
+  }
+
+  window.projectsByCategoryChart = new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "Total Projects",
+          data: values,
+          backgroundColor: [
+            "#7045a5",
+            "#9670c4",
+            "#b99cdb",
+            "#d9c8ed",
+            "#e9dff4",
+          ],
+          borderWidth: 2,
+          borderColor: "#ffffff",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+        },
+      },
+    },
+  });
 }
 
 // Display student submissions
@@ -461,6 +536,7 @@ async function initializeDashboard() {
     await loadRecentProjects();
     await loadActivityLogs();
     await loadCompetitions();
+    await loadProjectsByCategoryChart();
   }
 }
 
@@ -636,6 +712,7 @@ const adminProjectList = document.getElementById("adminProjectList");
 const topProjectList = document.getElementById("topProjectList");
 
 let allAdminProjects = [];
+const selectedProjectIds = new Set();
 
 const projectSearch = document.getElementById("projectSearch");
 const categoryFilter = document.getElementById("categoryFilter");
@@ -644,26 +721,44 @@ const statusFilter = document.getElementById("statusFilter");
 // Load all projects from Supabase
 
 async function loadDashboardStats() {
+  // Total active projects
   const { count: projectCount, error: projectError } = await supabaseClient
     .from("projects")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("is_archived", false);
 
+  // Total active top projects
   const { count: topProjectCount, error: topProjectError } =
     await supabaseClient
       .from("projects")
       .select("id", { count: "exact", head: true })
-      .eq("is_top", true);
+      .eq("is_top", true)
+      .eq("is_archived", false);
 
+  // Pending access requests
   const { count: pendingCount, error: pendingError } = await supabaseClient
     .from("project_access_requests")
     .select("id", { count: "exact", head: true })
     .eq("status", "pending");
 
+  // Approved users
   const { data: approvedRows, error: approvedError } = await supabaseClient
     .from("project_access_requests")
     .select("user_id")
     .eq("status", "approved");
 
+  // Total students
+  const { count: studentCount, error: studentError } = await supabaseClient
+    .from("profiles")
+    .select("user_id", { count: "exact", head: true });
+
+  // Archived projects
+  const { count: archivedCount, error: archivedError } = await supabaseClient
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .eq("is_archived", true);
+
+  // Display statistics
   document.getElementById("totalProjects").textContent = projectError
     ? "Error"
     : (projectCount ?? 0);
@@ -680,14 +775,47 @@ async function loadDashboardStats() {
     document.getElementById("approvedUsers").textContent = "Error";
     console.error("Approved users error:", approvedError);
   } else {
-    const uniqueUsers = new Set(approvedRows.map((request) => request.user_id));
+    const uniqueUserIds = [
+      ...new Set((approvedRows || []).map((request) => request.user_id)),
+    ];
 
-    document.getElementById("approvedUsers").textContent = uniqueUsers.size;
+    let approvedContributorCount = 0;
+
+    if (uniqueUserIds.length > 0) {
+      const { data: contributorProfiles, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("user_id")
+          .in("user_id", uniqueUserIds)
+          .not("level", "is", null);
+
+      if (profileError) {
+        console.error("Contributor profile error:", profileError);
+        document.getElementById("approvedUsers").textContent = "Error";
+      } else {
+        approvedContributorCount = contributorProfiles.length;
+        document.getElementById("approvedUsers").textContent =
+          approvedContributorCount;
+      }
+    } else {
+      document.getElementById("approvedUsers").textContent = "0";
+    }
   }
 
+  document.getElementById("totalStudents").textContent = studentError
+    ? "Error"
+    : (studentCount ?? 0);
+
+  document.getElementById("archivedProjects").textContent = archivedError
+    ? "Error"
+    : (archivedCount ?? 0);
+
+  // Log errors
   if (projectError) console.error(projectError);
   if (topProjectError) console.error(topProjectError);
   if (pendingError) console.error(pendingError);
+  if (studentError) console.error(studentError);
+  if (archivedError) console.error(archivedError);
 }
 
 async function loadAdminProjects() {
@@ -728,9 +856,47 @@ function displayAdminProjects(projects) {
   adminProjectList.innerHTML = "";
   topProjectList.innerHTML = "";
 
+  // Reset selection whenever the project list is refreshed.
+  selectedProjectIds.clear();
+
+  const selectAllCheckbox = document.getElementById("selectAllProjects");
+  const selectedCount = document.getElementById("selectedProjectCount");
+  const bulkArchiveButton = document.getElementById("bulkArchiveButton");
+  const bulkRestoreButton = document.getElementById("bulkRestoreButton");
+
+  function updateSelectionUI(visibleProjects) {
+    const count = selectedProjectIds.size;
+
+    if (selectedCount) {
+      selectedCount.textContent = `${count} projects selected`;
+    }
+
+    if (bulkArchiveButton) {
+      bulkArchiveButton.disabled = count === 0;
+    }
+
+    if (bulkRestoreButton) {
+      bulkRestoreButton.disabled = count === 0;
+    }
+
+    if (selectAllCheckbox) {
+      const visibleSelected = visibleProjects.filter((project) =>
+        selectedProjectIds.has(project.id),
+      ).length;
+
+      selectAllCheckbox.checked =
+        visibleProjects.length > 0 &&
+        visibleSelected === visibleProjects.length;
+
+      selectAllCheckbox.indeterminate =
+        visibleSelected > 0 && visibleSelected < visibleProjects.length;
+    }
+  }
+
   if (!projects || projects.length === 0) {
     adminProjectList.textContent = "No projects found.";
     topProjectList.textContent = "No top projects yet.";
+    updateSelectionUI([]);
     return;
   }
 
@@ -765,9 +931,51 @@ function displayAdminProjects(projects) {
     adminProjectList.textContent = "No matching projects found.";
   }
 
+  // Select all currently filtered projects.
+  if (selectAllCheckbox) {
+    selectAllCheckbox.checked = false;
+    selectAllCheckbox.indeterminate = false;
+
+    selectAllCheckbox.onchange = () => {
+      if (selectAllCheckbox.checked) {
+        filteredProjects.forEach((project) => {
+          selectedProjectIds.add(project.id);
+        });
+      } else {
+        filteredProjects.forEach((project) => {
+          selectedProjectIds.delete(project.id);
+        });
+      }
+
+      updateSelectionUI(filteredProjects);
+
+      adminProjectList
+        .querySelectorAll(".bulk-project-checkbox")
+        .forEach((checkbox) => {
+          checkbox.checked = selectedProjectIds.has(checkbox.dataset.projectId);
+        });
+    };
+  }
+
   filteredProjects.forEach((project) => {
     const card = document.createElement("div");
     card.className = "admin-project-card";
+
+    // Project selection checkbox.
+    const selectionCheckbox = document.createElement("input");
+    selectionCheckbox.type = "checkbox";
+    selectionCheckbox.className = "bulk-project-checkbox";
+    selectionCheckbox.dataset.projectId = project.id;
+
+    selectionCheckbox.addEventListener("change", () => {
+      if (selectionCheckbox.checked) {
+        selectedProjectIds.add(project.id);
+      } else {
+        selectedProjectIds.delete(project.id);
+      }
+
+      updateSelectionUI(filteredProjects);
+    });
 
     const title = document.createElement("h3");
     title.textContent = project.title;
@@ -809,19 +1017,31 @@ function displayAdminProjects(projects) {
     if (project.is_archived) {
       archiveButton.textContent = "Restore Project";
       archiveButton.className = "restore-button";
+      archiveButton.classList.add("restore-project-btn");
     } else {
       archiveButton.textContent = "Archive Project";
       archiveButton.className = "archive-button";
+      archiveButton.classList.add("archive-project-btn");
     }
 
     archiveButton.addEventListener("click", () => {
       toggleProjectArchive(project, archiveButton);
     });
 
-    card.append(title, author, category, status, featureButton, archiveButton);
+    card.append(
+      selectionCheckbox,
+      title,
+      author,
+      category,
+      status,
+      featureButton,
+      archiveButton,
+    );
 
     adminProjectList.appendChild(card);
   });
+
+  updateSelectionUI(filteredProjects);
 
   const featuredProjects = projects.filter(
     (project) => project.is_top === true && !project.is_archived,
@@ -888,6 +1108,58 @@ async function toggleProjectArchive(project, button) {
   );
 
   project.is_archived = newArchiveStatus;
+
+  displayAdminProjects(allAdminProjects);
+}
+
+async function bulkUpdateProjectArchive(archiveStatus) {
+  // Get selected projects
+  const selectedProjects = allAdminProjects.filter(
+    (project) =>
+      selectedProjectIds.has(project.id) &&
+      project.is_archived !== archiveStatus,
+  );
+
+  if (selectedProjects.length === 0) {
+    alert(
+      archiveStatus
+        ? "No active projects selected to archive."
+        : "No archived projects selected to restore.",
+    );
+    return;
+  }
+
+  const action = archiveStatus ? "archive" : "restore";
+
+  const confirmed = confirm(
+    `Are you sure you want to ${action} ${selectedProjects.length} selected project(s)?`,
+  );
+
+  if (!confirmed) return;
+
+  const projectIds = selectedProjects.map((project) => project.id);
+
+  const { error } = await supabaseClient
+    .from("projects")
+    .update({ is_archived: archiveStatus })
+    .in("id", projectIds);
+
+  if (error) {
+    console.error("Bulk project update error:", error);
+    alert(`Failed to ${action} selected projects: ${error.message}`);
+    return;
+  }
+
+  // Update local project data
+  selectedProjects.forEach((project) => {
+    project.is_archived = archiveStatus;
+  });
+
+  selectedProjectIds.clear();
+
+  alert(
+    `${selectedProjects.length} project(s) ${archiveStatus ? "archived" : "restored"} successfully!`,
+  );
 
   displayAdminProjects(allAdminProjects);
 }
@@ -959,13 +1231,16 @@ async function loadRecentProjects() {
     .from("projects")
     .select(
       `
-            id,
-            title,
-            author_name,
-            category,
-            created_at
-        `,
+    id,
+    title,
+    author_name,
+    category,
+    created_at,
+    is_archived,
+    is_top
+  `,
     )
+    .eq("is_archived", false)
     .order("created_at", { ascending: false })
     .limit(5);
 
@@ -999,7 +1274,17 @@ async function loadRecentProjects() {
     date.textContent =
       "Uploaded: " + new Date(project.created_at).toLocaleDateString();
 
-    card.append(title, author, category, date);
+    const status = document.createElement("p");
+
+    status.textContent = project.is_top
+      ? "Status: Top Project"
+      : "Status: Regular Project";
+
+    status.className = project.is_top
+      ? "recent-project-top"
+      : "recent-project-regular";
+
+    card.append(title, author, category, date, status);
     container.appendChild(card);
   });
 }

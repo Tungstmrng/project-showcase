@@ -747,18 +747,25 @@ body {
   font-size: 13px;
   line-height: 1.5;
 }
-
+/* Category */
 .admin-content #recentProjectList .admin-project-card p:nth-of-type(2) {
   color: var(--admin-purple);
   font-weight: 600;
 }
 
+/* Uploaded date */
 .admin-content #recentProjectList .admin-project-card p:nth-of-type(3) {
   padding-top: 12px;
   margin-top: 14px;
   color: #99929f;
   border-top: 1px solid #f0ecf3;
   font-size: 12px;
+}
+
+/* Project status */
+.admin-content #recentProjectList .admin-project-card p:nth-of-type(4) {
+  color: var(--admin-purple);
+  font-weight: 600;
 }
 
 /* ==================================================
@@ -3487,4 +3494,256 @@ body[data-base-path=""]
   background: #e9ddff;
   color: #5932a8;
   transform: translateX(-3px);
+}
+
+/* =========================================
+   TOP PROJECTS - GRID LAYOUT
+========================================= */
+
+.top-projects-page {
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  padding: 45px 0 70px;
+}
+
+.top-projects-header {
+  margin-bottom: 35px;
+  text-align: center;
+}
+
+.top-projects-header h1 {
+  color: #7045a5;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.top-projects-header p {
+  color: #77717f;
+  font-size: 15px;
+}
+
+/* Program sections */
+
+.period-program-section {
+  margin-bottom: 45px;
+}
+
+.period-program-section > h2 {
+  color: #7045a5;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.period-program-section > p {
+  color: #77717f;
+  margin-bottom: 25px;
+}
+
+/* Month sections */
+
+.period-recap-section {
+  margin-bottom: 35px;
+}
+
+.period-recap-section > h3 {
+  color: #29252f;
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+/* Three-column winner grid */
+
+.period-winner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Top Project cards only */
+
+.period-winner-grid .period-winner-card {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  border: 1px solid #ece5f3;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.05);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.period-winner-grid .period-winner-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(80, 50, 110, 0.12);
+}
+
+/* Project images */
+
+.period-winner-grid .period-winner-card > img {
+  width: 100%;
+  height: 200px;
+  display: block;
+  padding: 10px;
+  object-fit: contain;
+  background: #f8f6fa;
+}
+
+/* Rank badge */
+
+.period-winner-grid .period-winner-rank {
+  display: inline-block;
+  margin: 16px 20px 0;
+  padding: 6px 13px;
+  color: #7045a5;
+  background: #f1eafa;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Card content */
+
+.period-winner-grid .project-info {
+  padding: 15px 20px 20px;
+}
+
+.period-winner-grid .project-info h3 {
+  margin-top: 0;
+}
+
+.period-winner-grid .project-like-button {
+  margin-top: 15px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+  .period-winner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .top-projects-page {
+    width: 90%;
+    padding-top: 30px;
+  }
+
+  .top-projects-header h1 {
+    font-size: 29px;
+  }
+
+  .period-winner-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .period-winner-grid .period-winner-card > img {
+    height: 190px;
+  }
+}
+
+.top-projects-page {
+  width: min(1200px, 92%);
+  max-width: none;
+}
+
+.top-projects-content,
+#periodRecapList,
+.period-program-section,
+.period-recap-list,
+.period-recap-section,
+.period-winner-grid {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Keep the rank badge compact */
+
+.period-winner-grid .period-winner-card {
+  align-items: stretch;
+}
+
+.period-winner-grid .period-winner-rank {
+  align-self: flex-start;
+  width: fit-content;
+  margin: 16px 20px 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+/* Keep three columns on desktop */
+
+.period-winner-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .period-winner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .period-winner-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   TOP PROJECTS - PROGRAM INFORMATION
+========================================= */
+
+.program-info-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 35px;
+  padding: 22px 25px;
+  margin: 22px 0 35px;
+  background: #ffffff;
+  border: 1px solid #ece5f3;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.04);
+}
+
+.program-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.program-info-label {
+  color: #77717f;
+  font-size: 12px;
+}
+
+.program-info-item strong {
+  color: #7045a5;
+  font-size: 22px;
+}
+
+.program-status {
+  margin-left: auto;
+  padding: 7px 15px;
+  color: #7045a5;
+  background: #f1eafa;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .program-info-card {
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .program-status {
+    margin-left: 0;
+  }
 }

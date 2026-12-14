@@ -75,23 +75,29 @@ async function loadPeriodRecaps() {
     status.textContent = "Loading period recaps...";
   }
 
-  // Get completed periods that have a saved winner.
-  const { data: periods, error } = await supabaseClient
-    .from("competition_months")
+  // Retrieve saved Top 3 winners from period_project_winners.
+  const { data: recapRows, error } = await supabaseClient
+    .from("period_project_winners")
     .select(
       `
-      id,
-      competition_id,
-      month_number,
-      status,
-      winner_project_id,
-      winner_likes_count,
-      competitions (
-        name
+      competition_month_id,
+      rank_position,
+      likes_at_close,
+      competition_months:competition_months!period_project_winners_competition_month_id_fkey!inner (
+        id,
+        competition_id,
+        month_number,
+        status,
+        competitions (
+          name,
+          duration_months,
+          status
+        )
       ),
-      winner_project:projects!competition_months_winner_project_id_fkey (
+      winner_project:projects!period_project_winners_project_id_fkey!inner (
         id,
         title,
+        user_id,
         author_name,
         category,
         description,
@@ -100,15 +106,12 @@ async function loadPeriodRecaps() {
         project_url,
         created_at,
         level,
-        competition_month_id,
         is_archived
       )
     `,
     )
-    .eq("status", "closed")
-    .not("winner_project_id", "is", null)
-    .eq("winner_project.is_archived", false)
-    .order("month_number", { ascending: true });
+    .eq("competition_months.status", "closed")
+    .eq("winner_project.is_archived", false);
 
   if (error) {
     console.error("Period recap loading error:", error);
@@ -119,13 +122,10 @@ async function loadPeriodRecaps() {
 
     return;
   }
+  console.log("Period recap data:", recapRows);
+  console.log("Period recap count:", recapRows?.length);
 
-  const visiblePeriods = (periods || []).filter(
-    (period) =>
-      period.winner_project && period.winner_project.is_archived === false,
-  );
-
-  if (visiblePeriods.length === 0) {
+  if (!recapRows || recapRows.length === 0) {
     if (status) {
       status.textContent = "No completed period recaps are available yet.";
     }
@@ -133,29 +133,70 @@ async function loadPeriodRecaps() {
     return;
   }
 
+  // Sort by program, period, and ranking.
+  recapRows.sort((a, b) => {
+    const nameA = a.competition_months.competitions?.name || "";
+    const nameB = b.competition_months.competitions?.name || "";
+
+    return (
+      nameA.localeCompare(nameB) ||
+      a.competition_months.month_number - b.competition_months.month_number ||
+      a.rank_position - b.rank_position
+    );
+  });
+
+  // Retrieve participant counts for each program.
+  const { data: participantRows, error: participantError } =
+    await supabaseClient.rpc("get_program_participant_counts");
+
+  if (participantError) {
+    console.error("Participant count error:", participantError);
+  }
+
+  const participantCounts = {};
+
+  (participantRows || []).forEach((row) => {
+    participantCounts[row.program_id] = Number(row.total_students);
+  });
+
   // Get project IDs for like button information.
-  const projectIds = visiblePeriods.map((period) => period.winner_project.id);
+  const projectIds = [
+    ...new Set(recapRows.map((row) => row.winner_project.id)),
+  ];
 
   const { user, counts, likedProjects } = await getProjectLikeData(projectIds);
 
-  // Group periods by submission program.
-  const groupedPeriods = {};
+  // Group winners by program.
+  const groupedPrograms = {};
 
-  visiblePeriods.forEach((period) => {
+  recapRows.forEach((row) => {
+    const period = row.competition_months;
+    const programId = period.competition_id;
     const programName = period.competitions?.name || "Unnamed Program";
 
-    if (!groupedPeriods[period.competition_id]) {
-      groupedPeriods[period.competition_id] = {
+    if (!groupedPrograms[programId]) {
+      groupedPrograms[programId] = {
         name: programName,
-        periods: [],
+        duration: period.competitions?.duration_months || 0,
+        status: period.competitions?.status || "unknown",
+        participants: participantCounts[programId] || 0,
+        periods: {},
       };
     }
 
-    groupedPeriods[period.competition_id].periods.push(period);
+    if (!groupedPrograms[programId].periods[period.id]) {
+      groupedPrograms[programId].periods[period.id] = {
+        monthNumber: period.month_number,
+        status: period.status,
+        winners: [],
+      };
+    }
+
+    groupedPrograms[programId].periods[period.id].winners.push(row);
   });
 
   // Render each program.
-  Object.values(groupedPeriods).forEach((program) => {
+  Object.values(groupedPrograms).forEach((program) => {
     const programSection = document.createElement("section");
     programSection.className = "leaderboard-section period-program-section";
 
@@ -163,36 +204,79 @@ async function loadPeriodRecaps() {
     heading.textContent = program.name;
 
     const description = document.createElement("p");
-    description.textContent = "Highlights from completed submission periods.";
+    description.textContent = "Top projects from completed submission periods.";
 
     const periodContainer = document.createElement("div");
     periodContainer.className = "period-recap-list";
 
-    programSection.append(heading, description, periodContainer);
+    // Program information card
+    const programInfo = document.createElement("div");
+    programInfo.className = "program-info-card";
 
-    program.periods.forEach((period) => {
+    const participantInfo = document.createElement("div");
+    participantInfo.className = "program-info-item";
+    participantInfo.innerHTML = `
+    <span class="program-info-label">Participating Students</span>
+    <strong>${program.participants}</strong>
+`;
+
+    const durationInfo = document.createElement("div");
+    durationInfo.className = "program-info-item";
+    durationInfo.innerHTML = `
+    <span class="program-info-label">Program Duration</span>
+    <strong>${program.duration} Months</strong>
+`;
+
+    const programStatus = document.createElement("div");
+    programStatus.className = "program-status";
+
+    programStatus.textContent =
+      program.status.charAt(0).toUpperCase() + program.status.slice(1);
+
+    programInfo.append(participantInfo, durationInfo, programStatus);
+
+    programSection.append(heading, description, programInfo, periodContainer);
+
+    // Render each period.
+    Object.values(program.periods).forEach((period) => {
       const monthSection = document.createElement("section");
       monthSection.className = "period-recap-section";
 
       const monthHeading = document.createElement("h3");
-      monthHeading.textContent = `Month ${period.month_number} Winner`;
+      monthHeading.textContent = `Month ${period.monthNumber} Top Projects`;
 
-      const winner = period.winner_project;
+      const winnerGrid = document.createElement("div");
+      winnerGrid.className = "period-winner-grid";
 
-      // Use the saved like count from when the period closed.
-      counts[winner.id] = period.winner_likes_count || 0;
+      monthSection.append(monthHeading, winnerGrid);
 
-      // Supply the period information required by createProjectCard().
-      winner.competition_month_id = period.id;
-      winner.competition_months = {
-        status: period.status,
-      };
+      // Render each saved winner.
+      period.winners.forEach((row) => {
+        const winner = row.winner_project;
 
-      const card = createProjectCard(winner, counts, user, likedProjects);
+        // Use the historical like count saved when the period closed.
+        counts[winner.id] = row.likes_at_close ?? 0;
 
-      card.classList.add("period-winner-card");
+        // Supply period information required by createProjectCard().
+        winner.competition_month_id = row.competition_month_id;
+        winner.competition_months = {
+          status: period.status,
+        };
 
-      monthSection.append(monthHeading, card);
+        const card = createProjectCard(winner, counts, user, likedProjects);
+
+        card.classList.add("period-winner-card");
+
+        // Show the saved ranking.
+        const rankLabel = document.createElement("p");
+        rankLabel.className = "period-winner-rank";
+        rankLabel.textContent = `Rank #${row.rank_position}`;
+
+        card.prepend(rankLabel);
+
+        winnerGrid.appendChild(card);
+      });
+
       periodContainer.appendChild(monthSection);
     });
 

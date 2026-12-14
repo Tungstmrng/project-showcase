@@ -132,8 +132,7 @@ async function loadActiveSubmissionMonth() {
 
   submissionPeriodStatus.textContent = `Period ${activeSubmissionMonth.month_number} is currently open!`;
 
-  // Check whether the student already submitted in this period
-  // Check the student's previous submissions for this period
+  // Check the student's previous submissions
   const { data: existingSubmissions, error: submissionError } =
     await supabaseClient
       .from("project_submissions")
@@ -152,55 +151,24 @@ async function loadActiveSubmissionMonth() {
     return;
   }
 
-  // Find pending or approved submission
-  const activeSubmission = existingSubmissions.find((submission) =>
-    ["pending", "approved"].includes(submission.status.toLowerCase()),
-  );
+  // Check whether the student has already submitted
+  if (existingSubmissions && existingSubmissions.length > 0) {
+    const previousSubmission = existingSubmissions[0];
 
-  if (activeSubmission) {
-    submissionPeriodStatus.textContent = `You have already submitted a project for this period. Status: ${activeSubmission.status.toUpperCase()}.`;
+    submissionPeriodStatus.textContent = `You have already submitted a project for this period. Status: ${previousSubmission.status.toUpperCase()}.`;
 
-    submissionForm.hidden = true;
-    return;
-  }
-
-  // Find the most recent rejected submission
-  const rejectedSubmission = existingSubmissions.find(
-    (submission) => submission.status.toLowerCase() === "rejected",
-  );
-
-  if (rejectedSubmission) {
-    submissionPeriodStatus.textContent =
-      "Your previous submission was rejected. You can submit a revised project.";
-
-    if (rejectedSubmission.review_note) {
-      submissionPeriodStatus.textContent += ` Admin feedback: ${rejectedSubmission.review_note}`;
+    if (
+      previousSubmission.status.toLowerCase() === "rejected" &&
+      previousSubmission.review_note
+    ) {
+      submissionPeriodStatus.textContent += ` Admin feedback: ${previousSubmission.review_note}`;
     }
 
-    submissionForm.hidden = false;
+    submissionForm.hidden = true;
     return;
   }
 
   // First-time submission
-  submissionForm.hidden = false;
-  if (submissionError) {
-    console.error("Existing submission check error:", submissionError);
-
-    submissionPeriodStatus.textContent =
-      "Unable to check your submission status.";
-
-    submissionForm.hidden = true;
-    return;
-  }
-
-  if (existingSubmission) {
-    submissionPeriodStatus.textContent =
-      "You have already submitted a project for this period.";
-
-    submissionForm.hidden = true;
-    return;
-  }
-
   submissionForm.hidden = false;
 }
 
