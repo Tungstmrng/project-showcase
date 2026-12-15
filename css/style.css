@@ -1763,34 +1763,6 @@ body[data-base-path="../"] #myProjectList button:disabled {
   }
 }
 
-/* =================================
-   TOP PROJECTS PAGE
-================================= */
-
-.top-projects-page {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 45px 35px 60px;
-}
-
-.top-projects-header {
-  margin-bottom: 30px;
-}
-
-.top-projects-header h1 {
-  margin: 0 0 10px;
-  color: #29252f;
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.top-projects-header p {
-  margin: 0;
-  color: #77717d;
-  font-size: 15px;
-}
-
 .top-projects-content {
   width: 100%;
 }
@@ -3496,32 +3468,6 @@ body[data-base-path=""]
   transform: translateX(-3px);
 }
 
-/* =========================================
-   TOP PROJECTS - GRID LAYOUT
-========================================= */
-
-.top-projects-page {
-  width: min(1200px, 92%);
-  margin: 0 auto;
-  padding: 45px 0 70px;
-}
-
-.top-projects-header {
-  margin-bottom: 35px;
-  text-align: center;
-}
-
-.top-projects-header h1 {
-  color: #7045a5;
-  font-size: 36px;
-  margin-bottom: 10px;
-}
-
-.top-projects-header p {
-  color: #77717f;
-  font-size: 15px;
-}
-
 /* Program sections */
 
 .period-program-section {
@@ -3541,156 +3487,260 @@ body[data-base-path=""]
 
 /* Month sections */
 
+/* =========================================
+   PERIOD RECAP SECTION
+========================================= */
+
 .period-recap-section {
-  margin-bottom: 35px;
+  margin-bottom: 45px;
 }
 
 .period-recap-section > h3 {
+  margin: 0 0 20px;
   color: #29252f;
-  font-size: 19px;
-  margin-bottom: 18px;
+  font-size: 20px;
+  font-weight: 700;
 }
 
-/* Three-column winner grid */
+/* =========================================
+   WINNER GRID
+========================================= */
 
 .period-winner-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
   align-items: stretch;
+  gap: 25px;
+
+  width: 100%;
+  box-sizing: border-box;
 }
 
-/* Top Project cards only */
+/* =========================================
+   WINNER PROJECT CARD
+========================================= */
 
 .period-winner-grid .period-winner-card {
   position: relative;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+
   min-width: 0;
-  border: 1px solid #ece5f3;
-  border-radius: 16px;
+  height: 100%;
+  overflow: hidden;
+
   background: #ffffff;
-  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.05);
+  border: 1px solid #ece8f0;
+  border-radius: 16px;
+
+  box-shadow: 0 4px 16px rgba(40, 25, 55, 0.05);
+
   transition:
     transform 0.25s ease,
-    box-shadow 0.25s ease;
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .period-winner-grid .period-winner-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 25px rgba(80, 50, 110, 0.12);
+  box-shadow: 0 12px 28px rgba(40, 25, 55, 0.11);
 }
 
-/* Project images */
+/* =========================================
+   PROJECT IMAGE
+========================================= */
 
 .period-winner-grid .period-winner-card > img {
-  width: 100%;
-  height: 200px;
   display: block;
-  padding: 10px;
+
+  width: 100%;
+  height: 210px;
+  padding: 12px;
+
+  box-sizing: border-box;
+
   object-fit: contain;
   background: #f8f6fa;
 }
 
-/* Rank badge */
+/* =========================================
+   RANK BADGE
+========================================= */
 
 .period-winner-grid .period-winner-rank {
-  display: inline-block;
-  margin: 16px 20px 0;
-  padding: 6px 13px;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+  margin: 0;
+  padding: 7px 15px;
+
   color: #7045a5;
   background: #f1eafa;
-  border-radius: 20px;
+
+  border: 1px solid #e7daf3;
+  border-radius: 30px;
+
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+
+  box-shadow: 0 3px 10px rgba(40, 25, 55, 0.06);
 }
 
-/* Card content */
+/* First place - Gold */
+
+.period-winner-grid .rank-1 .period-winner-rank {
+  color: #946c18;
+  background: #fff5d9;
+  border-color: #f0dfaa;
+}
+
+/* Second place - Silver */
+
+.period-winner-grid .rank-2 .period-winner-rank {
+  color: #687080;
+  background: #eef0f4;
+  border-color: #dce0e7;
+}
+
+/* Third place - Bronze */
+
+.period-winner-grid .rank-3 .period-winner-rank {
+  color: #a26745;
+  background: #f8ece5;
+  border-color: #ecd4c5;
+}
+
+/* =========================================
+   PROJECT INFORMATION
+========================================= */
 
 .period-winner-grid .project-info {
-  padding: 15px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  padding: 20px;
 }
 
 .period-winner-grid .project-info h3 {
-  margin-top: 0;
+  margin: 0 0 10px;
+
+  color: #29252f;
+  font-size: 18px;
+  line-height: 1.45;
 }
+
+.period-winner-grid .project-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.period-winner-grid .project-title-link:hover {
+  color: #7045a5;
+}
+
+.period-winner-grid .project-author {
+  margin: 0 0 10px;
+  color: #7045a5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.period-winner-grid .project-info > p:not(.project-author) {
+  margin: 7px 0;
+  color: #77717f;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* =========================================
+   PROJECT BOTTOM
+========================================= */
+
+.period-winner-grid .project-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.period-winner-grid .project-tech {
+  color: #7045a5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.period-winner-grid .link-button {
+  padding: 10px 16px;
+
+  color: #ffffff;
+  background: #7045a5;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: background 0.2s ease;
+}
+
+.period-winner-grid .link-button:hover {
+  color: #ffffff;
+  background: #56347f;
+}
+
+/* =========================================
+   LIKE BUTTON
+========================================= */
 
 .period-winner-grid .project-like-button {
-  margin-top: 15px;
+  margin-top: 18px;
 }
 
-/* Responsive layout */
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 900px) {
   .period-winner-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
 @media (max-width: 600px) {
-  .top-projects-page {
-    width: 90%;
-    padding-top: 30px;
+  .period-recap-section {
+    margin-bottom: 35px;
   }
 
-  .top-projects-header h1 {
-    font-size: 29px;
+  .period-recap-section > h3 {
+    font-size: 18px;
   }
 
   .period-winner-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 20px;
   }
 
   .period-winner-grid .period-winner-card > img {
-    height: 190px;
+    height: 200px;
   }
-}
 
-.top-projects-page {
-  width: min(1200px, 92%);
-  max-width: none;
-}
-
-.top-projects-content,
-#periodRecapList,
-.period-program-section,
-.period-recap-list,
-.period-recap-section,
-.period-winner-grid {
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-}
-
-/* Keep the rank badge compact */
-
-.period-winner-grid .period-winner-card {
-  align-items: stretch;
-}
-
-.period-winner-grid .period-winner-rank {
-  align-self: flex-start;
-  width: fit-content;
-  margin: 16px 20px 0;
-  padding: 6px 14px;
-  border-radius: 20px;
-}
-
-/* Keep three columns on desktop */
-
-.period-winner-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 900px) {
-  .period-winner-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .period-winner-grid {
-    grid-template-columns: 1fr;
+  .period-winner-grid .project-info {
+    padding: 18px;
   }
 }
 
@@ -3745,5 +3795,155 @@ body[data-base-path=""]
 
   .program-status {
     margin-left: 0;
+  }
+}
+
+/* =========================================
+   TOP PROJECTS PAGE
+========================================= */
+
+.top-projects-page {
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  padding: 55px 0 70px;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.top-projects-header {
+  margin-bottom: 38px;
+  text-align: center;
+}
+
+.top-projects-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.top-projects-header h1 {
+  margin: 0 0 12px;
+  color: #29252f;
+  font-size: 38px;
+  font-weight: 750;
+}
+
+.top-projects-header p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #77717f;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   EDUCATION LEVEL FILTER
+========================================= */
+
+.top-projects-content {
+  width: 100%;
+}
+
+.top-projects-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  max-width: 720px;
+  margin: 0 auto 35px;
+  padding: 20px 24px;
+
+  background: #ffffff;
+  border: 1px solid #ece8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(40, 25, 55, 0.04);
+}
+
+.filter-label-group label {
+  display: block;
+  margin-bottom: 5px;
+  color: #29252f;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.filter-label-group p {
+  margin: 0;
+  color: #89838f;
+  font-size: 13px;
+}
+
+.top-projects-filter select {
+  width: 220px;
+  padding: 12px 15px;
+
+  color: #7045a5;
+  background: #faf8fd;
+
+  border: 1px solid #e5dced;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.top-projects-filter select:focus {
+  border-color: #7045a5;
+  box-shadow: 0 0 0 3px rgba(112, 69, 165, 0.12);
+}
+
+/* =========================================
+   STATUS
+========================================= */
+
+#projectStatus {
+  margin: 25px 0;
+  color: #77717d;
+  text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+  .top-projects-page {
+    width: 90%;
+    padding: 35px 0 50px;
+  }
+
+  .top-projects-header {
+    margin-bottom: 28px;
+  }
+
+  .top-projects-header h1 {
+    font-size: 30px;
+  }
+
+  .top-projects-header p {
+    font-size: 14px;
+  }
+
+  .top-projects-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    padding: 18px;
+  }
+
+  .top-projects-filter select {
+    width: 100%;
   }
 }

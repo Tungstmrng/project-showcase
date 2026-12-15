@@ -10,12 +10,31 @@
     <div id="siteNavbar"></div>
     <main class="top-projects-page">
       <section class="top-projects-header">
+        <span class="top-projects-eyebrow">STUDENT SHOWCASE</span>
         <h1>Top Projects</h1>
-        <p>Explore outstanding projects selected by our administrators.</p>
+        <p>
+          Explore outstanding projects selected by our administrators and
+          discover the creativity of our students.
+        </p>
       </section>
 
       <section class="top-projects-content">
+        <div class="top-projects-filter">
+          <div class="filter-label-group">
+            <label for="levelFilter">Education Level</label>
+            <p>Choose a level to explore its top projects.</p>
+          </div>
+
+          <select id="levelFilter">
+            <option value="SD Beginner" selected>SD Beginner</option>
+            <option value="SD Advanced">SD Advanced</option>
+            <option value="SMP">SMP</option>
+            <option value="SMA">SMA</option>
+          </select>
+        </div>
+
         <p id="projectStatus">Loading leaderboards...</p>
+
         <div id="periodRecapList" class="period-recap-list"></div>
       </section>
     </main>

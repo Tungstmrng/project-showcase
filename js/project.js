@@ -67,6 +67,16 @@ async function loadPeriodRecaps() {
   const status = document.getElementById("projectStatus");
   const recapList = document.getElementById("periodRecapList");
 
+  const levelFilter = document.getElementById("levelFilter");
+  const selectedLevel = levelFilter?.value || "SD Beginner";
+
+  // Reload the recap whenever the selected level changes.
+  if (levelFilter) {
+    levelFilter.onchange = () => {
+      loadPeriodRecaps();
+    };
+  }
+
   if (!recapList) return;
 
   recapList.innerHTML = "";
@@ -125,16 +135,19 @@ async function loadPeriodRecaps() {
   console.log("Period recap data:", recapRows);
   console.log("Period recap count:", recapRows?.length);
 
-  if (!recapRows || recapRows.length === 0) {
-    if (status) {
-      status.textContent = "No completed period recaps are available yet.";
-    }
+  const filteredRecapRows = (recapRows || []).filter(
+    (row) => row.winner_project?.level === selectedLevel,
+  );
 
+  if (filteredRecapRows.length === 0) {
+    if (status) {
+      status.textContent = `No completed period recaps are available for ${selectedLevel}.`;
+    }
     return;
   }
 
   // Sort by program, period, and ranking.
-  recapRows.sort((a, b) => {
+  filteredRecapRows.sort((a, b) => {
     const nameA = a.competition_months.competitions?.name || "";
     const nameB = b.competition_months.competitions?.name || "";
 
@@ -161,7 +174,7 @@ async function loadPeriodRecaps() {
 
   // Get project IDs for like button information.
   const projectIds = [
-    ...new Set(recapRows.map((row) => row.winner_project.id)),
+    ...new Set(filteredRecapRows.map((row) => row.winner_project.id)),
   ];
 
   const { user, counts, likedProjects } = await getProjectLikeData(projectIds);
@@ -169,7 +182,7 @@ async function loadPeriodRecaps() {
   // Group winners by program.
   const groupedPrograms = {};
 
-  recapRows.forEach((row) => {
+  filteredRecapRows.forEach((row) => {
     const period = row.competition_months;
     const programId = period.competition_id;
     const programName = period.competitions?.name || "Unnamed Program";
@@ -266,6 +279,7 @@ async function loadPeriodRecaps() {
         const card = createProjectCard(winner, counts, user, likedProjects);
 
         card.classList.add("period-winner-card");
+        card.classList.add(`rank-${row.rank_position}`);
 
         // Show the saved ranking.
         const rankLabel = document.createElement("p");
