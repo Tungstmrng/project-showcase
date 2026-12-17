@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Edit My Profile - Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/edit_profile.css" />
+  </head>
+
+  <body data-base-path="../">
+    <main class="edit-profile-container">
+      <div class="edit-profile-card">
+        <!-- Page Header -->
+        <div class="edit-profile-header">
+          <h1>Edit My Profile</h1>
+          <p>Manage your personal information and profile picture.</p>
+        </div>
+
+        <!-- Profile Picture -->
+        <section class="profile-picture-section">
+          <div class="profile-picture-preview" id="profilePicturePreview">
+            <span id="profileInitials">?</span>
+          </div>
+
+          <p>Upload a profile picture</p>
+
+          <label for="profilePictureInput" class="profile-upload-button">
+            Choose Picture
+          </label>
+
+          <input
+            type="file"
+            id="profilePictureInput"
+            accept="image/jpeg, image/png, image/webp"
+            hidden
+          />
+
+          <small>JPG, PNG or WebP. Maximum size: 2 MB.</small>
+        </section>
+
+        <!-- Edit Profile Form -->
+        <form id="editProfileForm" class="edit-profile-form">
+          <!-- Full Name -->
+          <div class="profile-form-group">
+            <label for="fullName">Full Name</label>
+
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <!-- Username -->
+          <div class="profile-form-group">
+            <label for="username">Username</label>
+
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Enter your username"
+              required
+            />
+
+            <small
+              >Your username identifies you in the Creations community.</small
+            >
+          </div>
+
+          <!-- Education Level -->
+          <div class="profile-form-group">
+            <label for="level">Education Level</label>
+
+            <input
+              type="text"
+              id="level"
+              name="level"
+              value="Loading..."
+              disabled
+            />
+
+            <small>
+              Your education level can only be changed by an administrator.
+            </small>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="edit-profile-actions">
+            <a href="../index.html" class="cancel-profile-button"> Cancel </a>
+
+            <button
+              type="submit"
+              id="saveProfileButton"
+              class="save-profile-button"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+
+        <!-- Status Message -->
+        <p id="profileMessage"></p>
+      </div>
+    </main>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+
+    <!-- Navbar -->
+    <script src="../js/navbar.js"></script>
+
+    <!-- Edit Profile Logic -->
+    <script src="../js/edit_profile.js"></script>
+  </body>
+</html>

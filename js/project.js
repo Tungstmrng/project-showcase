@@ -133,16 +133,6 @@ async function loadPeriodRecaps() {
 
     return;
   }
-  console.log("Period recap data:", recapRows);
-  console.log("Period recap count:", recapRows?.length);
-
-  console.log(
-    "Program relationship check:",
-    (recapRows || []).map((row) => ({
-      competition_id: row.competition_months?.competition_id,
-      competition_data: row.competition_months?.competitions,
-    })),
-  );
 
   const filteredRecapRows = (recapRows || []).filter(
     (row) => row.level === selectedLevel,

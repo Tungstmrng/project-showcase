@@ -8,32 +8,41 @@
 
     <link rel="stylesheet" href="../css/style.css" />
   </head>
+
   <body data-base-path="../">
     <main class="request-container">
-      <h1>Request Project Access</h1>
+      <div class="request-card">
+        <div class="request-header">
+          <div class="request-icon">
+            <i class="fa-solid fa-folder-plus"></i>
+          </div>
 
-      <p>
-        Want to share your projects with the community? Submit a request to
-        become a project contributor.
-      </p>
+          <h1>Request Project Access</h1>
 
-      <form id="requestForm">
-        <label for="reason"> Why do you want to become a contributor? </label>
+          <p>
+            Want to share your projects with the community? Submit a request to
+            become a project contributor.
+          </p>
+        </div>
 
-        <textarea
-          id="reason"
-          name="reason"
-          placeholder="Tell us why you want to upload projects..."
-          rows="6"
-          required
-        ></textarea>
+        <form id="requestForm">
+          <label for="reason"> Why do you want to become a contributor? </label>
 
-        <button type="submit" id="submitButton">Submit Request</button>
-      </form>
+          <textarea
+            id="reason"
+            name="reason"
+            placeholder="Tell us why you want to upload projects..."
+            rows="6"
+            required
+          ></textarea>
 
-      <p id="message"></p>
+          <button type="submit" id="submitButton">Submit Request</button>
+        </form>
 
-      <a href="../index.html">Back to Home</a>
+        <p id="message"></p>
+
+        <a class="request-back-link" href="../index.html"> ← Back to Home </a>
+      </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
