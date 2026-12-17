@@ -1069,7 +1069,6 @@ function displayAdminProjects(projects) {
 
 async function toggleProjectArchive(project, button) {
   const newArchiveStatus = !project.is_archived;
-
   const action = newArchiveStatus ? "archive" : "restore";
 
   const confirmed = confirm(
@@ -1101,19 +1100,28 @@ async function toggleProjectArchive(project, button) {
     return;
   }
 
+  // Record activity after successful update
+  await logAdminActivity(
+    newArchiveStatus ? "project_archived" : "project_restored",
+    `${newArchiveStatus ? "Archived" : "Restored"} project: ${project.title}`,
+  );
+
+  project.is_archived = newArchiveStatus;
+
   alert(
     newArchiveStatus
       ? "Project archived successfully!"
       : "Project restored successfully!",
   );
 
-  project.is_archived = newArchiveStatus;
-
   displayAdminProjects(allAdminProjects);
+
+  await loadDashboardStats();
+  await loadRecentProjects();
+  await loadActivityLogs();
 }
 
 async function bulkUpdateProjectArchive(archiveStatus) {
-  // Get selected projects
   const selectedProjects = allAdminProjects.filter(
     (project) =>
       selectedProjectIds.has(project.id) &&
@@ -1155,6 +1163,16 @@ async function bulkUpdateProjectArchive(archiveStatus) {
     project.is_archived = archiveStatus;
   });
 
+  // Record one activity for the bulk operation
+  const projectNames = selectedProjects
+    .map((project) => project.title)
+    .join(", ");
+
+  await logAdminActivity(
+    archiveStatus ? "projects_bulk_archived" : "projects_bulk_restored",
+    `${selectedProjects.length} project(s) ${archiveStatus ? "archived" : "restored"}: ${projectNames}`,
+  );
+
   selectedProjectIds.clear();
 
   alert(
@@ -1162,6 +1180,10 @@ async function bulkUpdateProjectArchive(archiveStatus) {
   );
 
   displayAdminProjects(allAdminProjects);
+
+  await loadDashboardStats();
+  await loadRecentProjects();
+  await loadActivityLogs();
 }
 
 // Update Top Project status
@@ -1231,18 +1253,20 @@ async function loadRecentProjects() {
     .from("projects")
     .select(
       `
-    id,
-    title,
-    author_name,
-    category,
-    created_at,
-    is_archived,
-    is_top
-  `,
+            id,
+            title,
+            author_name,
+            category,
+            created_at,
+            image_url,
+            project_url,
+            is_archived,
+            is_top
+        `,
     )
     .eq("is_archived", false)
     .order("created_at", { ascending: false })
-    .limit(5);
+    .limit(4);
 
   if (error) {
     console.error("Recent projects error:", error);
@@ -1260,6 +1284,20 @@ async function loadRecentProjects() {
   projects.forEach((project) => {
     const card = document.createElement("div");
     card.className = "admin-project-card";
+
+    // Project image
+    if (project.image_url) {
+      const image = document.createElement("img");
+      image.src = project.image_url;
+      image.alt = project.title;
+      image.className = "admin-project-image";
+
+      card.appendChild(image);
+    }
+
+    // Project information
+    const info = document.createElement("div");
+    info.className = "admin-project-info";
 
     const title = document.createElement("h3");
     title.textContent = project.title;
@@ -1284,9 +1322,36 @@ async function loadRecentProjects() {
       ? "recent-project-top"
       : "recent-project-regular";
 
-    card.append(title, author, category, date, status);
+    info.append(title, author, category, date, status);
+    card.appendChild(info);
+
+    // Action buttons
+    const actions = document.createElement("div");
+    actions.className = "admin-project-actions";
+
+    if (project.project_url) {
+      const viewButton = document.createElement("a");
+
+      viewButton.href = project.project_url;
+      viewButton.target = "_blank";
+      viewButton.rel = "noopener noreferrer";
+      viewButton.textContent = "View Project";
+      viewButton.className = "admin-project-view-button";
+
+      actions.appendChild(viewButton);
+    }
+
+    card.appendChild(actions);
     container.appendChild(card);
   });
+
+  const viewAllLink = document.createElement("a");
+
+  viewAllLink.href = "#manageProjects";
+  viewAllLink.textContent = "View All Projects →";
+  viewAllLink.className = "admin-view-all-projects";
+
+  container.appendChild(viewAllLink);
 }
 
 projectSearch.addEventListener("input", () => {
@@ -1327,7 +1392,7 @@ async function loadActivityLogs() {
     .from("admin_activity_logs")
     .select("action, details, created_at")
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(5);
 
   if (error) {
     console.error("Load activity logs error:", error);
@@ -1360,6 +1425,14 @@ async function loadActivityLogs() {
     card.append(action, details, date);
     container.appendChild(card);
   });
+  // View All Activities link
+  const viewAllLink = document.createElement("a");
+
+  viewAllLink.href = "#adminActivity";
+  viewAllLink.textContent = "View All Activities →";
+  viewAllLink.className = "admin-view-all-activities";
+
+  container.appendChild(viewAllLink);
 }
 
 const createStudentForm = document.getElementById("createStudentForm");
@@ -1559,6 +1632,8 @@ function displayCompetitions(competitions) {
             "start_competition_month",
             month.id,
             "start",
+            competition.name,
+            month.month_number,
           );
         });
 
@@ -1577,6 +1652,8 @@ function displayCompetitions(competitions) {
             "close_competition_month",
             month.id,
             "close",
+            competition.name,
+            month.month_number,
           );
         });
 
@@ -1652,9 +1729,15 @@ if (competitionForm) {
 // MANAGE COMPETITION MONTHS
 // ==========================================
 
-async function manageCompetitionMonth(functionName, monthId, action) {
+async function manageCompetitionMonth(
+  functionName,
+  monthId,
+  action,
+  competitionName,
+  monthNumber,
+) {
   const confirmed = confirm(
-    `Are you sure you want to ${action} this competition month?`,
+    `Are you sure you want to ${action} Period ${monthNumber} of "${competitionName}"?`,
   );
 
   if (!confirmed) return;
@@ -1670,7 +1753,19 @@ async function manageCompetitionMonth(functionName, monthId, action) {
     return;
   }
 
-  alert("Competition month successfully " + action + "ed!");
+  // Record admin activity after successful operation
+  const activityAction =
+    action === "close"
+      ? "competition_period_closed"
+      : "competition_period_opened";
 
+  const activityDetails = `Admin ${action === "close" ? "closed" : "opened"} Period ${monthNumber} of "${competitionName}".`;
+
+  await logAdminActivity(activityAction, activityDetails);
+
+  alert(`Competition Period ${monthNumber} successfully ${action}ed!`);
+
+  // Refresh dashboard information
   await loadCompetitions();
+  await loadActivityLogs();
 }

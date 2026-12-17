@@ -1455,18 +1455,52 @@ body[data-base-path="../"] .admin-container {
   font-size: 13px;
   font-weight: 600;
 }
+
 /* =========================================
-   MY PROJECT CARDS
+   MY PROJECTS PAGE
 ========================================= */
 
-body[data-base-path="../"] #myProjectList {
+.admin-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 30px auto;
+  padding: 0 25px;
+}
+
+.my-projects-header {
+  margin-bottom: 12px;
+}
+
+.my-projects-header h1 {
+  margin: 0;
+  color: #29252f;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Project status */
+
+.admin-container #projectStatus {
+  display: inline-block;
+  margin: 5px 0 25px;
+  padding: 9px 15px;
+  color: #7045a5;
+  background: #f3edfa;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Project grid */
+
+#myProjectList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 25px;
   align-items: stretch;
 }
 
-body[data-base-path="../"] #myProjectList .project-card {
+#myProjectList .project-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1480,7 +1514,7 @@ body[data-base-path="../"] #myProjectList .project-card {
     box-shadow 0.25s ease;
 }
 
-body[data-base-path="../"] #myProjectList .project-card:hover {
+#myProjectList .project-card:hover {
   transform: translateY(-6px);
   border-color: #d9c8eb;
   box-shadow: 0 12px 25px rgba(80, 50, 110, 0.12);
@@ -1488,7 +1522,7 @@ body[data-base-path="../"] #myProjectList .project-card:hover {
 
 /* Project images */
 
-body[data-base-path="../"] #myProjectList .project-card > img {
+#myProjectList .project-card > img {
   display: block;
   width: 100%;
   height: 230px;
@@ -1496,18 +1530,17 @@ body[data-base-path="../"] #myProjectList .project-card > img {
   object-fit: contain;
   background: #f7f5f9;
 }
-/* =========================================
-   PROJECT INFORMATION
-========================================= */
 
-body[data-base-path="../"] #myProjectList .project-info {
+/* Project information */
+
+#myProjectList .project-info {
   display: flex;
   flex-direction: column;
   flex: 1;
   padding: 20px;
 }
 
-body[data-base-path="../"] #myProjectList .project-info h3 {
+#myProjectList .project-info h3 {
   margin: 0 0 12px;
   color: #29252f;
   font-size: 17px;
@@ -1516,17 +1549,14 @@ body[data-base-path="../"] #myProjectList .project-info h3 {
   overflow-wrap: anywhere;
 }
 
-body[data-base-path="../"] #myProjectList .project-author {
+#myProjectList .project-author {
   margin: 0 0 7px;
   color: #7045a5;
   font-size: 13px;
   font-weight: 600;
 }
 
-body[data-base-path="../"]
-  #myProjectList
-  .project-info
-  > p:not(.project-author) {
+#myProjectList .project-info > p:not(.project-author) {
   margin: 5px 0;
   color: #77717f;
   font-size: 13px;
@@ -1534,9 +1564,9 @@ body[data-base-path="../"]
   overflow-wrap: anywhere;
 }
 
-/* Technologies and Visit Project */
+/* Technologies and project link */
 
-body[data-base-path="../"] #myProjectList .project-bottom {
+#myProjectList .project-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1546,7 +1576,7 @@ body[data-base-path="../"] #myProjectList .project-bottom {
   padding-top: 18px;
 }
 
-body[data-base-path="../"] #myProjectList .project-tech {
+#myProjectList .project-tech {
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -1556,7 +1586,7 @@ body[data-base-path="../"] #myProjectList .project-tech {
   overflow-wrap: anywhere;
 }
 
-body[data-base-path="../"] #myProjectList .link-button {
+#myProjectList .link-button {
   padding: 10px 16px;
   color: #ffffff;
   background: #252525;
@@ -1567,15 +1597,14 @@ body[data-base-path="../"] #myProjectList .link-button {
   transition: 0.25s ease;
 }
 
-body[data-base-path="../"] #myProjectList .link-button:hover {
+#myProjectList .link-button:hover {
   background: #7045a5;
   transform: translateY(-2px);
 }
-/* =========================================
-   PROJECT ACTION BUTTONS
-========================================= */
 
-body[data-base-path="../"] #myProjectList .project-actions {
+/* Project action buttons */
+
+#myProjectList .project-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1584,7 +1613,7 @@ body[data-base-path="../"] #myProjectList .project-actions {
   border-top: 1px solid #f0ecf3;
 }
 
-body[data-base-path="../"] #myProjectList .project-actions button {
+#myProjectList .project-actions button {
   padding: 10px 15px;
   border: none;
   border-radius: 8px;
@@ -1595,45 +1624,44 @@ body[data-base-path="../"] #myProjectList .project-actions button {
   transition: all 0.25s ease;
 }
 
-body[data-base-path="../"] #myProjectList .edit-project-button {
+#myProjectList .edit-project-button {
   color: #ffffff;
   background: #7045a5;
 }
 
-body[data-base-path="../"] #myProjectList .edit-project-button:hover {
+#myProjectList .edit-project-button:hover {
   background: #56347f;
   transform: translateY(-2px);
 }
 
-body[data-base-path="../"] #myProjectList .delete-project-button {
+#myProjectList .delete-project-button {
   margin: 0;
   color: #bd4141;
   background: #fceaea;
 }
 
-body[data-base-path="../"] #myProjectList .delete-project-button:hover {
+#myProjectList .delete-project-button:hover {
   color: #ffffff;
   background: #bd4141;
   transform: translateY(-2px);
 }
 
-body[data-base-path="../"] #myProjectList button:disabled {
+#myProjectList button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
 }
-/* =========================================
-   MY PROJECTS RESPONSIVE DESIGN
-========================================= */
+
+/* Responsive design */
 
 @media (max-width: 1050px) {
-  body[data-base-path="../"] #myProjectList {
+  #myProjectList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 650px) {
-  body[data-base-path="../"] .admin-container {
+  .admin-container {
     padding: 0 12px;
     margin-top: 20px;
   }
@@ -1642,16 +1670,16 @@ body[data-base-path="../"] #myProjectList button:disabled {
     font-size: 25px;
   }
 
-  body[data-base-path="../"] #myProjectList {
+  #myProjectList {
     grid-template-columns: 1fr;
     gap: 18px;
   }
 
-  body[data-base-path="../"] #myProjectList .project-card > img {
+  #myProjectList .project-card > img {
     height: 210px;
   }
 
-  body[data-base-path="../"] #myProjectList .project-info {
+  #myProjectList .project-info {
     padding: 17px;
   }
 }
@@ -1666,14 +1694,6 @@ body[data-base-path="../"] #myProjectList button:disabled {
 /* =========================================
    TOP PROJECTS RESPONSIVE
 ========================================= */
-
-@media (max-width: 900px) {
-}
-
-@media (max-width: 600px) {
-}
-
-/* MOBILE NAVBAR FIX */
 
 /* MOBILE NAVBAR RESPONSIVENESS */
 
@@ -2949,44 +2969,42 @@ body[data-base-path=""]
 ========================================= */
 
 .leaderboard-page {
-  width: 100%;
-  max-width: 1240px;
+  width: min(1200px, 92%);
   margin: 0 auto;
-  padding: 40px 35px 60px;
+  padding: 80px 0 70px;
   color: #29252f;
 }
 
+/* HEADER */
+
 .leaderboard-header {
-  margin-bottom: 30px;
+  margin-bottom: 42px;
+  text-align: center;
+}
+
+.leaderboard-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 .leaderboard-header h1 {
   margin: 0 0 12px;
   color: #29252f;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
+  font-size: 38px;
+  font-weight: 750;
 }
 
 .leaderboard-header p {
-  max-width: 700px;
-  margin: 0;
-  color: #77717d;
+  max-width: 600px;
+  margin: 0 auto;
+  color: #77717f;
   font-size: 15px;
   line-height: 1.7;
 }
-
-.leaderboard-content {
-  width: 100%;
-}
-
-#leaderboardStatus {
-  margin: 20px 0;
-  color: #77717d;
-  font-size: 14px;
-  text-align: center;
-}
-
 /* Level sections */
 
 .leaderboard-page .leaderboard-section {
@@ -3945,5 +3963,703 @@ body[data-base-path=""]
 
   .top-projects-filter select {
     width: 100%;
+  }
+}
+
+/* CONTENT */
+
+.leaderboard-content {
+  width: 100%;
+}
+
+#leaderboardStatus {
+  margin: 25px 0;
+  color: #77717f;
+  text-align: center;
+}
+
+/* PROGRAM CARD */
+
+.leaderboard-page .leaderboard-section {
+  margin-bottom: 35px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid #ece8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(40, 25, 55, 0.05);
+}
+
+.leaderboard-page .leaderboard-section > h2 {
+  margin: 0 0 10px;
+  color: #29252f;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.leaderboard-page .leaderboard-section > p {
+  margin: 0 0 30px;
+  color: #89838f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* EDUCATION LEVEL */
+
+.leaderboard-level-section {
+  margin-top: 32px;
+  padding-top: 25px;
+  border-top: 1px solid #eee8f5;
+}
+
+.leaderboard-level-section > h3 {
+  margin: 0 0 22px;
+  color: #56347f;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* PODIUM */
+
+.leaderboard-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 20px;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+/* PODIUM CARD */
+
+.podium-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 25px 16px;
+  background: #faf8fc;
+  border: 1px solid #eee8f5;
+  border-radius: 15px;
+  text-align: center;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.podium-card:hover {
+  transform: translateY(-5px);
+  border-color: #d9c8eb;
+  box-shadow: 0 10px 25px rgba(65, 40, 90, 0.09);
+}
+
+.podium-card:focus-visible {
+  outline: 3px solid rgba(112, 69, 165, 0.3);
+  outline-offset: 3px;
+}
+
+/* FIRST PLACE */
+
+.podium-rank-1 {
+  padding-top: 35px;
+  padding-bottom: 35px;
+  background: #fbf8ff;
+  border-color: #e3d5f1;
+}
+
+/* MEDALS AND RANK */
+
+.podium-medal {
+  margin-bottom: 8px;
+  font-size: 30px;
+}
+
+.podium-rank-label {
+  display: inline-block;
+  margin-bottom: 15px;
+  padding: 5px 13px;
+  color: #7045a5;
+  background: #f1eafa;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.podium-rank-1 .podium-rank-label {
+  color: #946c18;
+  background: #fff3d3;
+}
+
+.podium-rank-2 .podium-rank-label {
+  color: #687080;
+  background: #eef0f4;
+}
+
+.podium-rank-3 .podium-rank-label {
+  color: #a26745;
+  background: #f8ece5;
+}
+
+/* AVATAR */
+
+.podium-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 15px;
+  color: #ffffff;
+  background: #7045a5;
+  border: 4px solid #eee5f7;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.podium-rank-1 .podium-avatar {
+  width: 82px;
+  height: 82px;
+  font-size: 26px;
+  border-color: #e5d6f4;
+}
+
+/* STUDENT INFORMATION */
+
+.podium-card > h3 {
+  width: 100%;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  color: #29252f;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.podium-username {
+  max-width: 100%;
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+  color: #89838f;
+  font-size: 12px;
+}
+
+.podium-likes {
+  margin-bottom: 5px;
+  color: #7045a5;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.podium-projects {
+  color: #89838f;
+  font-size: 12px;
+}
+
+/* EMPTY STATE */
+
+.leaderboard-empty-state {
+  padding: 35px 20px;
+  background: #faf8fc;
+  border: 1px dashed #e5dced;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.leaderboard-empty-state h3 {
+  margin: 0 0 8px;
+  color: #56347f;
+  font-size: 16px;
+}
+
+.leaderboard-empty-state p {
+  margin: 0;
+  color: #89838f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .leaderboard-page {
+    padding: 40px 0 55px;
+  }
+
+  .leaderboard-header h1 {
+    font-size: 32px;
+  }
+
+  .leaderboard-page .leaderboard-section {
+    padding: 22px;
+  }
+
+  .leaderboard-podium {
+    gap: 12px;
+  }
+
+  .podium-card {
+    padding: 22px 10px;
+  }
+}
+
+@media (max-width: 500px) {
+  .leaderboard-page {
+    width: 92%;
+    padding: 35px 0 45px;
+  }
+
+  .leaderboard-header {
+    margin-bottom: 30px;
+  }
+
+  .leaderboard-header h1 {
+    font-size: 28px;
+  }
+
+  .leaderboard-header p {
+    font-size: 13px;
+  }
+
+  .leaderboard-page .leaderboard-section {
+    padding: 18px 14px;
+  }
+
+  .leaderboard-page .leaderboard-section > h2 {
+    font-size: 20px;
+  }
+
+  .leaderboard-level-section > h3 {
+    font-size: 17px;
+  }
+
+  .leaderboard-podium {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .podium-card {
+    padding: 16px 6px;
+    border-radius: 12px;
+  }
+
+  .podium-rank-1 {
+    padding-top: 23px;
+    padding-bottom: 23px;
+  }
+
+  .podium-medal {
+    font-size: 23px;
+  }
+
+  .podium-rank-label {
+    margin-bottom: 12px;
+    padding: 4px 9px;
+    font-size: 10px;
+  }
+
+  .podium-avatar {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+
+  .podium-rank-1 .podium-avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 19px;
+  }
+
+  .podium-card > h3 {
+    font-size: 11px;
+  }
+
+  .podium-username {
+    margin-bottom: 12px;
+    font-size: 10px;
+  }
+
+  .podium-likes {
+    font-size: 13px;
+  }
+
+  .podium-projects {
+    font-size: 10px;
+  }
+
+  .leaderboard-empty-state {
+    padding: 25px 12px;
+  }
+}
+
+.leaderboard-podium .podium-card:only-child {
+  grid-column: 2;
+}
+
+.leaderboard-podium:has(.podium-card:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+/* PODIUM */
+
+.leaderboard-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* PODIUM CARD */
+
+.podium-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 18px 12px;
+  background: #faf8fc;
+  border: 1px solid #eee8f5;
+  border-radius: 14px;
+  text-align: center;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.podium-card:hover {
+  transform: translateY(-4px);
+  border-color: #d9c8eb;
+  box-shadow: 0 8px 20px rgba(65, 40, 90, 0.08);
+}
+
+.podium-card:focus-visible {
+  outline: 3px solid rgba(112, 69, 165, 0.3);
+  outline-offset: 3px;
+}
+
+/* FIRST PLACE */
+
+.podium-rank-1 {
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background: #fbf8ff;
+  border-color: #e3d5f1;
+}
+
+/* MEDALS AND RANK */
+
+.podium-medal {
+  margin-bottom: 5px;
+  font-size: 24px;
+}
+
+.podium-rank-label {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 11px;
+  color: #7045a5;
+  background: #f1eafa;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* AVATAR */
+
+.podium-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 10px;
+  color: #ffffff;
+  background: #7045a5;
+  border: 3px solid #eee5f7;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.podium-rank-1 .podium-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 21px;
+}
+
+/* STUDENT INFORMATION */
+
+.podium-card > h3 {
+  width: 100%;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+  color: #29252f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.podium-username {
+  max-width: 100%;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+  color: #89838f;
+  font-size: 11px;
+}
+
+.podium-likes {
+  margin-bottom: 4px;
+  color: #7045a5;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.podium-projects {
+  color: #89838f;
+  font-size: 11px;
+}
+
+/* CENTER ONE STUDENT */
+
+.leaderboard-podium .podium-card:only-child {
+  grid-column: 2;
+  width: min(100%, 210px);
+  justify-self: center;
+}
+
+/* TWO STUDENTS */
+
+.leaderboard-podium:has(.podium-card:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 460px;
+}
+
+/* =========================================
+   MOBILE LEADERBOARD ROWS
+========================================= */
+
+@media (max-width: 600px) {
+  /* Stack students vertically */
+  .leaderboard-podium {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Make each student a horizontal row */
+  .podium-card {
+    display: grid;
+    grid-template-columns: 35px 48px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank avatar name likes"
+      "rank avatar username projects";
+
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 4px;
+
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  /* Display in ranking order: 1, 2, 3 */
+  .podium-rank-1 {
+    order: 1;
+  }
+  .podium-rank-2 {
+    order: 2;
+  }
+  .podium-rank-3 {
+    order: 3;
+  }
+
+  /* Remove medal to keep rows compact */
+  .podium-medal {
+    display: none;
+  }
+
+  .podium-rank-label {
+    grid-area: rank;
+    justify-self: center;
+    margin: 0;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  /* Avatar */
+  .podium-avatar,
+  .podium-rank-1 .podium-avatar {
+    grid-area: avatar;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    box-sizing: border-box;
+    font-size: 15px;
+  }
+
+  /* Student name */
+  .podium-card > h3 {
+    grid-area: name;
+    align-self: end;
+    margin: 0;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  /* Username */
+  .podium-username {
+    grid-area: username;
+    align-self: start;
+    margin: 0;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  /* Likes */
+  .podium-likes {
+    grid-area: likes;
+    align-self: end;
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* Project count */
+  .podium-projects {
+    grid-area: projects;
+    align-self: start;
+    font-size: 10px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* Override desktop single-student alignment */
+  .leaderboard-podium .podium-card:only-child {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  /* First place styling */
+  .podium-rank-1 {
+    padding: 13px 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .leaderboard-podium {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .podium-card {
+    display: grid;
+    grid-template-columns: 30px 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank avatar name likes"
+      "rank avatar username projects";
+
+    align-items: center;
+    align-content: center;
+    column-gap: 10px;
+    row-gap: 4px;
+
+    width: 100%;
+    max-width: 340px;
+    min-height: 0;
+    height: auto;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    box-sizing: border-box;
+
+    padding: 14px 12px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .podium-rank-1 {
+    order: 1;
+  }
+  .podium-rank-2 {
+    order: 2;
+  }
+  .podium-rank-3 {
+    order: 3;
+  }
+
+  .podium-medal {
+    display: none;
+  }
+
+  .podium-rank-label {
+    grid-area: rank;
+    justify-self: center;
+    margin: 0;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .podium-avatar,
+  .podium-rank-1 .podium-avatar {
+    grid-area: avatar;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    box-sizing: border-box;
+    font-size: 15px;
+  }
+
+  .podium-card > h3 {
+    grid-area: name;
+    align-self: end;
+    margin: 0;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .podium-username {
+    grid-area: username;
+    align-self: start;
+    margin: 0;
+    font-size: 10px;
+    text-align: left;
+  }
+
+  .podium-likes {
+    grid-area: likes;
+    align-self: end;
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .podium-projects {
+    grid-area: projects;
+    align-self: start;
+    font-size: 10px;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .leaderboard-podium .podium-card:only-child {
+    width: 100%;
+    max-width: 340px;
+    align-self: flex-start;
   }
 }

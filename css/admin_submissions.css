@@ -1,0 +1,416 @@
+/* =========================================
+   STUDENT SUBMISSIONS PAGE
+========================================= */
+
+/* Submission Statistics */
+
+.submission-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.submission-stat-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+}
+
+.submission-stat-card h3 {
+  margin: 0 0 6px;
+  color: #7445a5;
+  font-size: 26px;
+}
+
+.submission-stat-card p {
+  margin: 0;
+  color: #777080;
+  font-size: 12px;
+}
+
+/* Search */
+
+.submission-toolbar {
+  margin-bottom: 16px;
+}
+
+#submissionSearch {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 16px;
+  border: 1px solid #e5ddeb;
+  border-radius: 9px;
+  outline: none;
+  font-size: 13px;
+}
+
+#submissionSearch:focus {
+  border-color: #7445a5;
+  box-shadow: 0 0 0 3px rgba(116, 69, 165, 0.1);
+}
+
+/* Status Filters */
+
+.submission-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.submission-filter {
+  padding: 9px 18px;
+  border: 1px solid #e5ddeb;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #625b69;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.submission-filter:hover {
+  border-color: #7445a5;
+  color: #7445a5;
+}
+
+.submission-filter.active {
+  background: #7445a5;
+  border-color: #7445a5;
+  color: #ffffff;
+}
+
+/* Submission List */
+
+.admin-content .student-submission-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Submission Card */
+
+.admin-content .student-submission-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e9e2ef;
+  border-radius: 14px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-content .student-submission-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(65, 40, 90, 0.09);
+  border-color: #d8c6e8;
+}
+
+/* Card Header */
+
+.submission-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 15px;
+}
+
+.submission-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.submission-card-header h3 {
+  margin: 0;
+  color: #34263f;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Status Badge */
+
+.submission-status {
+  display: inline-block;
+  flex-shrink: 0;
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.submission-status[data-status="pending"] {
+  color: #a66b00;
+  background: #fff3d8;
+}
+
+.submission-status[data-status="approved"] {
+  color: #287a42;
+  background: #e4f5e9;
+}
+
+.submission-status[data-status="rejected"] {
+  color: #b33b3b;
+  background: #fce8e8;
+}
+
+/* Card Content */
+
+.submission-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 14px;
+}
+
+/* Project Image */
+
+.submission-image-wrapper {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  margin-bottom: 0;
+  overflow: hidden;
+  background: #f7f4fa;
+  border-radius: 10px;
+}
+
+.submission-image-wrapper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.submission-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #99929f;
+  font-size: 12px;
+}
+
+/* Project Information */
+
+.submission-details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 16px;
+}
+
+.submission-details p {
+  margin: 0 0 9px;
+  color: #625b69;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.submission-details strong {
+  color: #34263f;
+}
+
+.submission-info-section {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0ecf3;
+}
+
+.submission-info-section h4,
+.submission-review-note h4 {
+  margin: 0 0 11px;
+  color: #49315e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Student Information Rows */
+
+.submission-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 12px;
+}
+
+.submission-info-row span {
+  flex-shrink: 0;
+  color: #88808f;
+}
+
+.submission-info-row strong {
+  color: #34263f;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Project Description */
+
+.submission-description {
+  margin: 0 0 12px;
+  color: #625b69;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Technologies */
+
+.submission-technologies {
+  margin: 0 0 10px;
+  color: #625b69;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.submission-technologies strong {
+  color: #34263f;
+}
+
+/* Submission Date */
+
+.submission-date {
+  margin: 0 0 12px;
+  color: #99929f;
+  font-size: 11px;
+}
+
+/* Project Link */
+
+.submission-project-link {
+  display: inline-block;
+  color: #7445a5;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.submission-project-link:hover {
+  text-decoration: underline;
+}
+
+/* Admin Feedback */
+
+.submission-review-note {
+  margin-top: auto;
+  padding: 14px;
+  background: #faf7fc;
+  border: 1px solid #eee5f5;
+  border-left: 3px solid #7445a5;
+  border-radius: 9px;
+}
+
+.submission-review-note h4 {
+  margin-bottom: 7px;
+}
+
+.submission-review-note p {
+  margin: 0;
+  color: #625b69;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Review Actions */
+
+.submission-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #f0ecf3;
+}
+
+.submission-actions button {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity 0.2s ease;
+}
+
+.submission-actions button:hover {
+  opacity: 0.8;
+}
+
+.approve-submission-button {
+  background: #e4f5e9;
+  color: #287a42;
+}
+
+.reject-submission-button {
+  background: #fce8e8;
+  color: #b33b3b;
+}
+
+/* =========================================
+   RESPONSIVE SUBMISSION PAGE
+========================================= */
+
+@media (max-width: 1100px) {
+  .admin-content .student-submission-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-content .student-submission-list {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-content .student-submission-card {
+    padding: 16px;
+  }
+
+  .submission-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .submission-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .submission-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 400px) {
+  .submission-stats {
+    gap: 10px;
+  }
+
+  .submission-stat-card {
+    padding: 14px;
+  }
+}
