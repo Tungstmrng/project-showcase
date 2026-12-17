@@ -91,6 +91,7 @@ async function loadPeriodRecaps() {
     .select(
       `
       competition_month_id,
+      level,
       rank_position,
       likes_at_close,
       competition_months:competition_months!period_project_winners_competition_month_id_fkey!inner (
@@ -136,7 +137,7 @@ async function loadPeriodRecaps() {
   console.log("Period recap count:", recapRows?.length);
 
   const filteredRecapRows = (recapRows || []).filter(
-    (row) => row.winner_project?.level === selectedLevel,
+    (row) => row.level === selectedLevel,
   );
 
   if (filteredRecapRows.length === 0) {
