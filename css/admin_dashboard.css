@@ -2132,3 +2132,307 @@
   color: #ffffff;
   background: #7045a5;
 }
+
+/* =========================================
+   STUDENT ACCOUNT MANAGEMENT
+========================================= */
+
+#manageStudents {
+  scroll-margin-top: 100px;
+}
+
+.student-management-filters {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 18px;
+  flex-wrap: wrap;
+}
+
+.student-management-filters input,
+.student-management-filters select {
+  padding: 11px 14px;
+  border: 1px solid #ddd5e9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #333;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.student-management-filters input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.student-management-filters select {
+  min-width: 180px;
+  cursor: pointer;
+}
+
+.student-management-filters input:focus,
+.student-management-filters select:focus {
+  border-color: #7045a5;
+  box-shadow: 0 0 0 3px rgba(112, 69, 165, 0.12);
+}
+
+/* Refresh button */
+
+#refreshStudentsButton {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #7045a5;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+#refreshStudentsButton:hover {
+  background: #5c368e;
+  transform: translateY(-1px);
+}
+
+/* Student table container */
+
+.student-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e9e3f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* Student management table */
+
+.student-management-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.student-management-table thead {
+  background: #f5f0fa;
+}
+
+.student-management-table th {
+  padding: 15px 18px;
+  color: #7045a5;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #e9e3f0;
+}
+
+.student-management-table td {
+  padding: 15px 18px;
+  color: #444;
+  border-bottom: 1px solid #f0edf3;
+}
+
+.student-management-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.student-management-table tbody tr:hover {
+  background: #faf7fd;
+}
+
+.student-management-table td[colspan] {
+  padding: 30px;
+  text-align: center;
+  color: #888;
+}
+
+/* Student management message */
+
+#studentManagementMessage {
+  margin: 12px 0;
+  font-size: 14px;
+  color: #7045a5;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  .student-management-filters {
+    flex-direction: column;
+  }
+
+  .student-management-filters input,
+  .student-management-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #refreshStudentsButton {
+    width: 100%;
+  }
+
+  .student-management-table {
+    min-width: 650px;
+  }
+}
+
+/* =========================================
+   EDIT STUDENT MODAL
+========================================= */
+
+.student-modal {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.student-modal.active {
+  display: flex;
+}
+
+.student-modal-content {
+  width: 100%;
+  max-width: 480px;
+  padding: 28px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+}
+
+.student-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.student-modal-header h2 {
+  margin: 0;
+  color: #7045a5;
+  font-size: 21px;
+}
+
+.student-modal-close {
+  border: none;
+  background: none;
+  color: #777;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.student-modal-close:hover {
+  color: #7045a5;
+}
+
+.student-modal-content .student-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.student-modal-content label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+}
+
+.student-modal-content input,
+.student-modal-content select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd5e9;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.student-modal-content input:focus,
+.student-modal-content select:focus {
+  border-color: #7045a5;
+  box-shadow: 0 0 0 3px rgba(112, 69, 165, 0.12);
+}
+
+.student-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.student-modal-actions button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#cancelEditStudent {
+  background: #f0edf3;
+  color: #555;
+}
+
+#saveEditStudentButton {
+  background: #7045a5;
+  color: #ffffff;
+}
+
+#saveEditStudentButton:hover {
+  background: #5c368e;
+}
+
+#editStudentMessage {
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .student-modal-content {
+    padding: 22px;
+  }
+
+  .student-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .student-modal-actions button {
+    width: 100%;
+  }
+}
+
+/* Student table action buttons */
+
+.student-table-actions {
+  white-space: nowrap;
+}
+
+.edit-student-button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #7045a5;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.edit-student-button:hover {
+  background: #5c368e;
+}
+
+.edit-student-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

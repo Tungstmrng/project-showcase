@@ -46,15 +46,18 @@
           </a>
           <p class="sidebar-label">PROJECT MANAGEMENT</p>
 
+          <a href="#insertProject" class="sidebar-link">Insert Project</a>
+
           <a href="#createStudentAccount" class="sidebar-link">
             Create Student Account
           </a>
+          <a href="#manageProjects" class="sidebar-link">Manage Projects</a>
 
-          <a href="#insertProject" class="sidebar-link"> Insert Project </a>
+          <a href="#manageStudents" class="sidebar-link">
+            Student Account Management
+          </a>
 
-          <a href="#manageProjects" class="sidebar-link"> Manage Projects </a>
-
-          <a href="#currentTopProjects" class="sidebar-link"> Top Projects </a>
+          <a href="#currentTopProjects" class="sidebar-link">Top Projects</a>
 
           <p class="sidebar-label">ACTIVITY</p>
 
@@ -416,6 +419,15 @@
                 </div>
 
                 <div class="student-account-field">
+                  <label for="studentEmail">Email Address</label>
+                  <input
+                    type="email"
+                    id="studentEmail"
+                    placeholder="Enter student's email address"
+                  />
+                </div>
+
+                <div class="student-account-field">
                   <label for="studentPassword">Password</label>
                   <input
                     type="password"
@@ -501,6 +513,118 @@
           </div>
 
           <div id="adminProjectList">Loading projects...</div>
+        </section>
+
+        <!-- STUDENT ACCOUNT MANAGEMENT -->
+        <section class="admin-section" id="manageStudents">
+          <div class="request-header">
+            <div>
+              <h2>Student Account Management</h2>
+              <p>View, search, and manage registered student accounts.</p>
+            </div>
+
+            <button type="button" id="refreshStudentsButton">Refresh</button>
+          </div>
+
+          <div class="student-management-filters">
+            <input
+              type="text"
+              id="studentSearch"
+              placeholder="Search by username or full name..."
+            />
+
+            <select id="studentLevelFilter">
+              <option value="">All Student Levels</option>
+              <option value="SD Beginner">SD Beginner</option>
+              <option value="SD Advanced">SD Advanced</option>
+              <option value="SMP">SMP</option>
+              <option value="SMA">SMA</option>
+            </select>
+          </div>
+
+          <p id="studentManagementMessage"></p>
+
+          <div class="student-table-container">
+            <table class="student-management-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Student Level</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentTableBody">
+                <tr>
+                  <td colspan="4">Loading student accounts...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- EDIT STUDENT MODAL -->
+          <div id="editStudentModal" class="student-modal">
+            <div class="student-modal-content">
+              <div class="student-modal-header">
+                <h2>Edit Student</h2>
+                <button
+                  type="button"
+                  id="closeEditStudentModal"
+                  class="student-modal-close"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <form id="editStudentForm">
+                <input type="hidden" id="editStudentUserId" />
+
+                <div class="student-account-field">
+                  <label for="editStudentUsername">Username</label>
+                  <input
+                    type="text"
+                    id="editStudentUsername"
+                    required
+                    minlength="3"
+                    maxlength="20"
+                  />
+                </div>
+
+                <div class="student-account-field">
+                  <label for="editStudentFullName">Full Name</label>
+                  <input
+                    type="text"
+                    id="editStudentFullName"
+                    required
+                    minlength="2"
+                    maxlength="100"
+                  />
+                </div>
+
+                <div class="student-account-field">
+                  <label for="editStudentLevel">Student Level</label>
+                  <select id="editStudentLevel" required>
+                    <option value="">Select student level</option>
+                    <option value="SD Beginner">SD Beginner</option>
+                    <option value="SD Advanced">SD Advanced</option>
+                    <option value="SMP">SMP</option>
+                    <option value="SMA">SMA</option>
+                  </select>
+                </div>
+
+                <div class="student-modal-actions">
+                  <button type="button" id="cancelEditStudent">Cancel</button>
+
+                  <button type="submit" id="saveEditStudentButton">
+                    Save Changes
+                  </button>
+                </div>
+
+                <p id="editStudentMessage"></p>
+              </form>
+            </div>
+          </div>
         </section>
 
         <!-- TOP PROJECTS -->

@@ -67,46 +67,70 @@ if (loginForm) {
 
     const password = document.getElementById("password").value;
 
-    let email;
-
-    if (loginIdentifier.includes("@")) {
-      // Regular users and admins log in using email.
-      email = loginIdentifier;
-    } else {
-      // Students log in using username.
-      const username = loginIdentifier.toLowerCase();
-
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-        loginMessage.style.color = "red";
-        loginMessage.textContent = "Please enter a valid username or email.";
-        return;
-      }
-
-      email = `${username}@students.creations.local`;
-    }
-
     const submitButton = loginForm.querySelector("button");
 
     submitButton.disabled = true;
     submitButton.textContent = "Logging in...";
 
     try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password,
+      // Send username/email and password to student-login.
+      const { data, error } = await supabaseClient.functions.invoke(
+        "student-login",
+        {
+          body: {
+            identifier: loginIdentifier,
+            password: password,
+          },
+        },
+      );
+
+      if (error) {
+        let errorMessage = "Unable to log in.";
+
+        // Read the error returned by the Edge Function.
+        try {
+          const response = error.context;
+
+          if (response) {
+            const errorData = await response.json();
+            errorMessage = errorData.error || errorMessage;
+          }
+        } catch {
+          // Keep the default error message.
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (!data?.session?.access_token || !data?.session?.refresh_token) {
+        throw new Error("Invalid login response.");
+      }
+
+      // Save the Supabase authentication session.
+      const { error: sessionError } = await supabaseClient.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
       });
 
-      if (error) throw error;
+      if (sessionError) {
+        throw sessionError;
+      }
 
-      console.log("Login successful:", data.user);
+      console.log("Login successful!");
 
       loginMessage.style.color = "green";
       loginMessage.textContent = "Login successful! Redirecting...";
 
       window.location.href = "../index.html";
     } catch (error) {
+      console.error("Login error:", error);
+
       loginMessage.style.color = "red";
-      loginMessage.textContent = error.message;
+      loginMessage.textContent = error.message || "Login failed.";
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = "Login";

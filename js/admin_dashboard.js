@@ -25,6 +25,16 @@ bulkRestoreButton.addEventListener("click", () => {
 let currentUser = null;
 let isAdminVerified = false;
 
+const studentSearch = document.getElementById("studentSearch");
+const studentLevelFilter = document.getElementById("studentLevelFilter");
+const studentTableBody = document.getElementById("studentTableBody");
+const studentManagementMessage = document.getElementById(
+  "studentManagementMessage",
+);
+const refreshStudentsButton = document.getElementById("refreshStudentsButton");
+
+let allStudentAccounts = [];
+
 // Check whether the current user is an administrator
 async function checkAdmin() {
   const {
@@ -79,7 +89,6 @@ async function loadRequests() {
   displayRequests(data);
 }
 
-// Display access requests
 function displayRequests(requests) {
   requestList.innerHTML = "";
 
@@ -95,22 +104,18 @@ function displayRequests(requests) {
     const card = document.createElement("div");
     card.className = "request-card";
 
-    // User email
     const email = document.createElement("h3");
     email.textContent = request.user_email || "Unknown user";
 
-    // Request reason
     const reason = document.createElement("p");
     reason.className = "request-reason";
     reason.textContent = request.reason || "No reason provided.";
 
-    // Request status
     const status = document.createElement("p");
     status.className = "request-status";
     status.dataset.status = request.status || "unknown";
     status.textContent = `Status: ${request.status || "Unknown"}`;
 
-    // Submission date
     const date = document.createElement("p");
     date.className = "request-date";
     date.textContent =
@@ -118,7 +123,6 @@ function displayRequests(requests) {
 
     card.append(email, reason, status, date);
 
-    // Action buttons for pending requests
     if (request.status === "pending") {
       const actions = document.createElement("div");
       actions.className = "request-actions";
@@ -537,6 +541,7 @@ async function initializeDashboard() {
     await loadActivityLogs();
     await loadCompetitions();
     await loadProjectsByCategoryChart();
+    await loadStudentAccounts();
   }
 }
 
@@ -1452,12 +1457,22 @@ if (createStudentForm) {
 
     const fullName = document.getElementById("studentFullName").value.trim();
 
+    const email = document
+      .getElementById("studentEmail")
+      .value.trim()
+      .toLowerCase();
+
     const password = document.getElementById("studentPassword").value;
 
     const level = document.getElementById("studentLevel").value;
 
     if (!username || !fullName || !password || !level) {
       createStudentMessage.textContent = "Please complete all required fields.";
+      return;
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      createStudentMessage.textContent = "Please enter a valid email address.";
       return;
     }
 
@@ -1471,6 +1486,7 @@ if (createStudentForm) {
           body: {
             username,
             fullName,
+            email,
             password,
             level,
           },
@@ -1492,8 +1508,23 @@ if (createStudentForm) {
     } catch (error) {
       console.error("Create student account error:", error);
 
-      createStudentMessage.textContent =
-        error.message || "Failed to create student account.";
+      let errorMessage = "Failed to create student account.";
+
+      try {
+        if (error.context) {
+          const responseData = await error.context.json();
+
+          console.error("Edge Function error details:", responseData);
+
+          errorMessage = responseData.error || errorMessage;
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+      } catch (parseError) {
+        console.error("Could not read error response:", parseError);
+      }
+
+      createStudentMessage.textContent = errorMessage;
     } finally {
       createStudentButton.disabled = false;
     }
@@ -1769,3 +1800,266 @@ async function manageCompetitionMonth(
   await loadCompetitions();
   await loadActivityLogs();
 }
+
+async function loadStudentAccounts() {
+  if (!studentTableBody) return;
+
+  studentTableBody.innerHTML = `
+    <tr>
+      <td colspan="4">Loading student accounts...</td>
+    </tr>
+  `;
+
+  studentManagementMessage.textContent = "";
+
+  const { data: students, error } = await supabaseClient
+    .from("profiles")
+    .select("user_id, username, full_name, level")
+    .not("level", "is", null)
+    .order("full_name", { ascending: true });
+
+  if (error) {
+    console.error("Load student accounts error:", error);
+
+    studentTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">Failed to load student accounts.</td>
+      </tr>
+    `;
+
+    studentManagementMessage.textContent = error.message;
+    return;
+  }
+
+  allStudentAccounts = students || [];
+
+  displayStudentAccounts(allStudentAccounts);
+}
+
+// Display student accounts
+
+// Display student accounts
+function displayStudentAccounts(students) {
+  studentTableBody.innerHTML = "";
+
+  if (!students || students.length === 0) {
+    studentTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">No student accounts found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  students.forEach((student) => {
+    const row = document.createElement("tr");
+
+    const username = document.createElement("td");
+    username.textContent = student.username || "-";
+
+    const fullName = document.createElement("td");
+    fullName.textContent = student.full_name || "-";
+
+    const level = document.createElement("td");
+    level.textContent = student.level || "-";
+
+    // Edit button
+    const actions = document.createElement("td");
+    actions.className = "student-table-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.className = "edit-student-button";
+
+    editButton.addEventListener("click", () => {
+      openEditStudentModal(student);
+    });
+
+    actions.appendChild(editButton);
+
+    row.append(username, fullName, level, actions);
+
+    studentTableBody.appendChild(row);
+  });
+}
+
+// Filter student accounts
+function filterStudentAccounts() {
+  const searchValue = studentSearch.value.trim().toLowerCase();
+  const selectedLevel = studentLevelFilter.value;
+
+  const filteredStudents = allStudentAccounts.filter((student) => {
+    const matchesSearch =
+      (student.username || "").toLowerCase().includes(searchValue) ||
+      (student.full_name || "").toLowerCase().includes(searchValue);
+
+    const matchesLevel = !selectedLevel || student.level === selectedLevel;
+
+    return matchesSearch && matchesLevel;
+  });
+
+  displayStudentAccounts(filteredStudents);
+}
+// Student account event listeners
+if (studentSearch) {
+  studentSearch.addEventListener("input", filterStudentAccounts);
+}
+
+if (studentLevelFilter) {
+  studentLevelFilter.addEventListener("change", filterStudentAccounts);
+}
+
+if (refreshStudentsButton) {
+  refreshStudentsButton.addEventListener("click", loadStudentAccounts);
+}
+
+// ==========================================
+// EDIT STUDENT ACCOUNT
+// ==========================================
+
+const editStudentModal = document.getElementById("editStudentModal");
+const editStudentForm = document.getElementById("editStudentForm");
+
+const editStudentUserId = document.getElementById("editStudentUserId");
+const editStudentUsername = document.getElementById("editStudentUsername");
+const editStudentFullName = document.getElementById("editStudentFullName");
+const editStudentLevel = document.getElementById("editStudentLevel");
+
+const editStudentMessage = document.getElementById("editStudentMessage");
+const saveEditStudentButton = document.getElementById("saveEditStudentButton");
+
+const closeEditStudentModalButton = document.getElementById(
+  "closeEditStudentModal",
+);
+
+const cancelEditStudentButton = document.getElementById("cancelEditStudent");
+
+// Open modal and populate student information
+function openEditStudentModal(student) {
+  editStudentUserId.value = student.user_id;
+  editStudentUsername.value = student.username || "";
+  editStudentFullName.value = student.full_name || "";
+  editStudentLevel.value = student.level || "";
+
+  editStudentMessage.textContent = "";
+
+  saveEditStudentButton.disabled = false;
+  saveEditStudentButton.textContent = "Save Changes";
+
+  editStudentModal.classList.add("active");
+}
+
+// Close modal
+function closeEditStudentModal() {
+  editStudentModal.classList.remove("active");
+  editStudentForm.reset();
+  editStudentMessage.textContent = "";
+}
+
+closeEditStudentModalButton.addEventListener("click", closeEditStudentModal);
+
+cancelEditStudentButton.addEventListener("click", closeEditStudentModal);
+
+// Close modal when clicking outside
+editStudentModal.addEventListener("click", (event) => {
+  if (event.target === editStudentModal) {
+    closeEditStudentModal();
+  }
+});
+
+// Save student information
+editStudentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser || !isAdminVerified) {
+    editStudentMessage.textContent = "Admin access has not been verified.";
+    return;
+  }
+
+  const userId = editStudentUserId.value;
+  const username = editStudentUsername.value.trim().toLowerCase();
+  const fullName = editStudentFullName.value.trim();
+  const level = editStudentLevel.value;
+
+  // Validate required fields
+  if (!userId || !username || !fullName || !level) {
+    editStudentMessage.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  // Validate username
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    editStudentMessage.textContent =
+      "Username must be 3–20 characters using letters, numbers, or underscores.";
+    return;
+  }
+
+  saveEditStudentButton.disabled = true;
+  saveEditStudentButton.textContent = "Saving...";
+  editStudentMessage.textContent = "Updating student information...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "update-student-account",
+      {
+        body: {
+          userId,
+          username,
+          fullName,
+          level,
+        },
+      },
+    );
+
+    if (error) {
+      let errorMessage = "Failed to update student account.";
+
+      try {
+        if (error.context) {
+          const responseData = await error.context.json();
+          errorMessage = responseData.error || errorMessage;
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+      } catch (parseError) {
+        console.error("Could not read update response:", parseError);
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    // Record admin activity
+    await logAdminActivity(
+      "student_account_updated",
+      `Updated student account: ${username} (${fullName}).`,
+    );
+
+    editStudentMessage.style.color = "#238636";
+    editStudentMessage.textContent =
+      "Student information updated successfully!";
+
+    // Refresh student table
+    await loadStudentAccounts();
+
+    // Close modal after successful update
+    setTimeout(() => {
+      closeEditStudentModal();
+    }, 800);
+
+    await loadActivityLogs();
+  } catch (error) {
+    console.error("Update student account error:", error);
+
+    editStudentMessage.style.color = "#dc3545";
+    editStudentMessage.textContent =
+      error.message || "Failed to update student account.";
+  } finally {
+    saveEditStudentButton.disabled = false;
+    saveEditStudentButton.textContent = "Save Changes";
+  }
+});
