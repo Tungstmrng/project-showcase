@@ -4850,3 +4850,134 @@ body[data-base-path=""]
     font-size: 23px;
   }
 }
+
+/* =========================================
+   ACCOUNT DROPDOWN
+========================================= */
+
+.navbar-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.account-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 11px 16px;
+
+  color: #252525;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.account-dropdown-toggle:hover {
+  color: #ffffff;
+  background: #252525;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+}
+
+.account-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10000;
+
+  display: none;
+  flex-direction: column;
+
+  min-width: 170px;
+  padding: 7px;
+
+  background: #ffffff;
+  border: 1px solid #e8ede8;
+  border-radius: 11px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.account-dropdown-menu.show {
+  display: flex;
+}
+
+.navbar .account-dropdown-menu a {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 11px 12px;
+
+  color: #252525;
+  font-size: 13px;
+  text-align: left;
+
+  border-radius: 7px;
+}
+
+.navbar .account-dropdown-menu a:hover {
+  color: #7045a5;
+  background: #f5effa;
+  box-shadow: none;
+}
+
+.navbar .account-dropdown-menu a.logout {
+  color: #bd5555;
+}
+
+.navbar .account-dropdown-menu a.logout:hover {
+  color: #a83232;
+  background: #fff0f0;
+}
+
+/* =========================================
+   MOBILE ACCOUNT DROPDOWN
+========================================= */
+
+@media (max-width: 768px) {
+  .navbar-account {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .account-dropdown-toggle {
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .account-dropdown-menu {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+
+    box-sizing: border-box;
+
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    background: #f8f7fa;
+  }
+
+  .navbar .account-dropdown-menu a {
+    padding: 11px 18px;
+  }
+}

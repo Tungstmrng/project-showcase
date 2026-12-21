@@ -63,8 +63,28 @@ async function loadNavbar() {
     }
 
     links += `
-        <a href="#" id="navbarLogout">Logout</a>
-    `;
+    <div class="navbar-account">
+        <button
+            type="button"
+            class="account-dropdown-toggle"
+            id="accountDropdownToggle"
+            aria-expanded="false"
+        >
+            Account
+            <span class="dropdown-arrow">▾</span>
+        </button>
+
+        <div class="account-dropdown-menu" id="accountDropdownMenu">
+            <a href="${basePath}html/edit_profile.html">
+                My Profile
+            </a>
+
+            <a href="#" id="navbarLogout">
+                Logout
+            </a>
+        </div>
+    </div>
+`;
   } else {
     links += `
             <a href="${basePath}html/login.html">Login</a>
@@ -126,11 +146,35 @@ async function loadNavbar() {
   }
 
   // Logout functionality
+
+  const accountToggle = document.getElementById("accountDropdownToggle");
+  const accountMenu = document.getElementById("accountDropdownMenu");
+
+  if (accountToggle && accountMenu) {
+    accountToggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      const isOpen = accountMenu.classList.toggle("show");
+
+      accountToggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".navbar-account")) {
+        accountMenu.classList.remove("show");
+        accountToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // ==========================================
+  // LOGOUT FUNCTIONALITY
+  // ==========================================
+
   const logoutButton = document.getElementById("navbarLogout");
 
   if (logoutButton) {
-    logoutButton.classList.add("logout");
-
     logoutButton.addEventListener("click", async (event) => {
       event.preventDefault();
 
