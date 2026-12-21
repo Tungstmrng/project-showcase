@@ -774,12 +774,6 @@
 }
 
 /* =========================================
-   ADMIN DASHBOARD MAIN LAYOUT
-========================================= */
-
-/* Main Layout */
-
-/* =========================================
    ADMIN SIDEBAR
 ========================================= */
 
@@ -788,30 +782,6 @@
   align-items: flex-start;
   min-height: calc(100vh - 80px);
   background: #f8f7fa;
-}
-
-.admin-sidebar {
-  position: sticky;
-  top: 100px;
-
-  flex: 0 0 250px;
-  width: 250px;
-  height: calc(100vh - 120px);
-
-  box-sizing: border-box;
-  margin: 20px 0 20px 20px;
-  padding: 25px 18px;
-
-  display: flex;
-  flex-direction: column;
-
-  background: #ffffff;
-  border: 1px solid #eee9f2;
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(40, 25, 55, 0.05);
-
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 .sidebar-brand {
@@ -831,13 +801,6 @@
   margin: 0;
   color: #99939f;
   font-size: 12px;
-}
-
-.admin-sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: 1;
 }
 
 .sidebar-label {
@@ -884,6 +847,36 @@
   margin-top: 20px;
   padding: 15px 10px 0;
   border-top: 1px solid #eee9f2;
+}
+
+.admin-sidebar .sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.admin-sidebar .sidebar-link i,
+.admin-sidebar .sidebar-link svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  stroke-width: 1.8;
+  color: #92889b;
+
+  transition: color 0.2s ease;
+}
+
+.admin-sidebar .sidebar-link:hover i,
+.admin-sidebar .sidebar-link:hover svg,
+.admin-sidebar .sidebar-link.active i,
+.admin-sidebar .sidebar-link.active svg {
+  color: #7045a5;
+}
+
+.admin-sidebar .sidebar-link span {
+  flex: 1;
 }
 
 /* =========================================
@@ -1901,32 +1894,180 @@
 }
 
 /* =========================================
-   ADMIN SIDEBAR FIX
+   ADMIN SIDEBAR
 ========================================= */
-
-/* Desktop Sidebar */
-
 .admin-sidebar {
   position: sticky;
   top: 80px;
 
+  flex: 0 0 250px;
   width: 250px;
-  min-width: 250px;
 
-  height: calc(100vh - 80px);
+  height: calc(100vh - 100px);
+  max-height: calc(100vh - 100px);
   min-height: 0;
 
   box-sizing: border-box;
   align-self: flex-start;
-  flex-shrink: 0;
 
-  overflow-y: auto;
-  overflow-x: hidden;
+  margin: 0 0 20px 20px;
+  padding: 25px 16px 18px;
 
-  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
 
   background: #ffffff;
-  border-right: 1px solid #ece6f2;
+  border: 1px solid #eee8f3;
+  border-radius: 14px;
+
+  box-shadow: 0 4px 18px rgba(40, 25, 55, 0.05);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+/* Sidebar Brand */
+
+.sidebar-brand {
+  padding: 0 10px 22px;
+  margin-bottom: 18px;
+
+  border-bottom: 1px solid #eee9f2;
+}
+
+.sidebar-brand h2 {
+  margin: 0 0 5px;
+
+  color: #7045a5;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.sidebar-brand p {
+  margin: 0;
+
+  color: #a09aa5;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Navigation Container */
+
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  flex: 0 0 auto;
+  min-height: auto;
+}
+
+/* Section Labels */
+
+.sidebar-label {
+  margin: 22px 10px 9px;
+
+  color: #aaa3af;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.3px;
+
+  text-transform: uppercase;
+}
+
+.sidebar-label:first-child {
+  margin-top: 5px;
+}
+
+/* Navigation Links */
+
+.admin-sidebar .sidebar-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  min-height: 42px;
+  padding: 10px 13px;
+
+  box-sizing: border-box;
+  border-radius: 8px;
+
+  color: #68616e;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    padding-left 0.2s ease;
+}
+
+/* Hover */
+
+.admin-sidebar .sidebar-link:hover {
+  color: #7045a5;
+  background: #f7f2fa;
+  padding-left: 17px;
+}
+
+/* Active Navigation */
+
+.admin-sidebar .sidebar-link.active {
+  color: #7045a5;
+  background: #f1e8f8;
+  font-weight: 700;
+}
+
+.admin-sidebar .sidebar-link.active::before {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+
+  width: 3px;
+
+  background: #7045a5;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Keyboard Focus */
+
+.admin-sidebar .sidebar-link:focus-visible,
+.sidebar-footer a:focus-visible {
+  outline: 2px solid #7045a5;
+  outline-offset: 3px;
+}
+
+/* Sidebar Footer */
+
+.sidebar-footer {
+  flex-shrink: 0;
+
+  margin-top: 22px;
+  padding: 17px 10px 5px;
+
+  border-top: 1px solid #eee9f2;
+}
+
+.sidebar-footer a {
+  display: block;
+
+  color: #82758e;
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.sidebar-footer a:hover {
+  color: #7045a5;
 }
 
 /* Sidebar Scrollbar */
@@ -1944,9 +2085,20 @@
   background: transparent;
 }
 
-/* Mobile Sidebar */
+/* =========================================
+   SIDEBAR RESPONSIVE
+========================================= */
+
+.admin-nav-checkbox,
+.admin-menu-button {
+  display: none;
+}
 
 @media (max-width: 768px) {
+  .admin-layout {
+    display: block;
+  }
+
   .admin-sidebar {
     position: fixed;
 
@@ -1958,16 +2110,38 @@
     min-width: 260px;
 
     height: calc(100vh - 80px);
-    min-height: 0;
+    max-height: calc(100vh - 80px);
+
+    margin: 0;
+    border-radius: 0 14px 14px 0;
 
     overflow-y: auto;
 
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    transition: transform 0.3s ease;
   }
 
   .admin-nav-checkbox:checked ~ .admin-sidebar {
     transform: translateX(0);
+  }
+
+  .admin-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 15px;
+    padding: 11px 16px;
+
+    background: #7045a5;
+    color: #ffffff;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
   }
 }
 
@@ -2435,4 +2609,450 @@
 .edit-student-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Delete Student Button */
+
+.delete-student-button {
+  padding: 8px 16px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 7px;
+  background: #dc3545;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.delete-student-button:hover {
+  background: #b02a37;
+}
+
+.delete-student-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Keep action buttons aligned */
+
+.student-table-actions {
+  white-space: nowrap;
+}
+
+/* =========================================
+   RECENT STUDENT SUBMISSIONS
+========================================= */
+
+.recent-submission-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #ece6f2;
+  border-radius: 10px;
+}
+
+.recent-submission-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  min-width: 650px;
+}
+
+.recent-submission-table th {
+  padding: 15px;
+  background: #f8f5fb;
+
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+
+  border-bottom: 1px solid #ece6f2;
+}
+
+.recent-submission-table td {
+  padding: 15px;
+
+  color: #68616e;
+  font-size: 13px;
+
+  border-bottom: 1px solid #f0ecf3;
+}
+
+.recent-submission-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.recent-submission-table tbody tr:hover {
+  background: #fcfaff;
+}
+
+.recent-submission-table td:first-child {
+  color: #34263f;
+  font-weight: 600;
+}
+
+/* Submission Status */
+
+.recent-submission-status {
+  display: inline-block;
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.recent-submission-status[data-status="pending"] {
+  background: #fff4df;
+  color: #a66a00;
+}
+
+.recent-submission-status[data-status="approved"] {
+  background: #e8f6ed;
+  color: #27834b;
+}
+
+.recent-submission-status[data-status="rejected"] {
+  background: #fdebec;
+  color: #c03945;
+}
+
+.recent-submission-status[data-status="unknown"] {
+  background: #f0edf3;
+  color: #77717f;
+}
+
+/* View All Submissions */
+
+.admin-view-all-submissions {
+  display: block;
+  width: fit-content;
+
+  margin: 20px auto 0;
+  padding: 10px 16px;
+
+  background: #f5f0fa;
+  border: 1px solid #e9dff2;
+  border-radius: 8px;
+
+  color: #7045a5;
+  font-size: 12px;
+  font-weight: 650;
+
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.admin-view-all-submissions:hover {
+  background: #eee4f7;
+  border-color: #d9c5e9;
+}
+
+/* =========================================
+   RECENT SUBMISSION PROGRAMS
+========================================= */
+
+#dashboardCompetitionList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-competition-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-left: 4px solid #7045a5;
+  border-radius: 12px;
+  transition: all 0.25s ease;
+}
+
+.dashboard-competition-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(90, 55, 130, 0.08);
+}
+
+.dashboard-competition-info h3 {
+  margin-bottom: 8px;
+  color: #34263f;
+  font-size: 16px;
+}
+
+.dashboard-competition-info p {
+  margin: 0;
+  color: #77717f;
+  font-size: 13px;
+}
+
+.dashboard-competition-card .competition-status {
+  width: fit-content;
+}
+
+@media (max-width: 768px) {
+  #dashboardCompetitionList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Manage All Programs Button */
+
+.admin-manage-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  background: #7045a5;
+  color: #ffffff;
+  border: 1px solid #7045a5;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.admin-manage-button:hover {
+  background: #5d378e;
+  border-color: #5d378e;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+#dashboardAccessRequestList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+#dashboardAccessRequestList .request-card {
+  min-width: 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+}
+
+#dashboardAccessRequestList .request-card h3 {
+  margin: 0 0 12px;
+  color: #34263f;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#dashboardAccessRequestList .request-reason {
+  padding: 12px;
+  margin-bottom: 12px;
+  color: #68616f;
+  background: #faf8fc;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#dashboardAccessRequestList .request-date {
+  color: #99929f;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  #dashboardAccessRequestList {
+    grid-template-columns: 1fr;
+  }
+}
+/* Recent Projects Preview */
+
+#dashboardProjectList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+#dashboardProjectList .admin-project-card {
+  min-width: 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-radius: 12px;
+}
+
+#dashboardProjectList .admin-project-card h3 {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  #dashboardProjectList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   RECENT PROJECTS PREVIEW
+========================================= */
+
+#recentProjectList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.recent-project-card {
+  min-width: 0;
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1px solid #ece6f2;
+  border-left: 3px solid #7045a5;
+  border-radius: 10px;
+}
+
+.recent-project-card h3 {
+  margin: 0 0 10px;
+  color: #30283a;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.recent-project-card p {
+  margin: 5px 0;
+  color: #77717e;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  #recentProjectList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   ADMIN SIDEBAR HEIGHT FIX
+========================================= */
+
+.admin-sidebar {
+  height: calc(100vh - 100px);
+  max-height: calc(100vh - 100px);
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+}
+
+.admin-sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .admin-sidebar {
+    height: calc(100vh - 80px);
+    max-height: calc(100vh - 80px);
+    overflow: hidden;
+  }
+
+  .admin-sidebar-nav {
+    overflow-y: auto;
+  }
+}
+
+/* =========================================
+   RECENT STUDENT SUBMISSIONS
+========================================= */
+
+.recent-submission-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+.recent-submission-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.recent-submission-table th {
+  padding: 14px 16px;
+  background: #f7f3fa;
+  color: #7045a5;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.recent-submission-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee9f2;
+  color: #625b69;
+}
+
+.recent-submission-table tbody tr:hover {
+  background: #faf8fc;
+}
+
+/* Submission Status */
+
+.recent-submission-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.recent-submission-status[data-status="pending"] {
+  background: #fff4df;
+  color: #a56b12;
+}
+
+.recent-submission-status[data-status="approved"] {
+  background: #e8f5ec;
+  color: #39804c;
+}
+
+.recent-submission-status[data-status="rejected"] {
+  background: #fceaea;
+  color: #b64b4b;
+}
+
+/* View All Link */
+
+.admin-view-all-submissions {
+  display: inline-block;
+  margin-top: 18px;
+  color: #7045a5;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-view-all-submissions:hover {
+  text-decoration: underline;
+}
+
+/* Responsive Table */
+
+@media (max-width: 768px) {
+  .recent-submission-table {
+    min-width: 650px;
+  }
 }

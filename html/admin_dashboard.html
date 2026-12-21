@@ -28,40 +28,66 @@
           <p>Administration</p>
         </div>
 
-        <nav class="admin-sidebar-nav">
+        <nav class="admin-sidebar-nav" aria-label="Admin navigation">
           <p class="sidebar-label">MAIN MENU</p>
 
-          <a href="#overview" class="sidebar-link"> Overview </a>
+          <a href="#overview" class="sidebar-link">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Overview</span>
+          </a>
 
-          <a href="#recentProjects" class="sidebar-link"> Recent Projects </a>
+          <a href="#recentProjects" class="sidebar-link">
+            <i data-lucide="folder-clock"></i>
+            <span>Recent Projects</span>
+          </a>
 
-          <a href="#accessRequests" class="sidebar-link"> Access Requests </a>
-
-          <a href="admin_student_submissions.html" class="sidebar-link">
-            Student Submissions
+          <a href="#recentSubmissions" class="sidebar-link">
+            <i data-lucide="file-clock"></i>
+            <span>Student Submissions</span>
+          </a>
+          <a href="#accessRequests" class="sidebar-link">
+            <i data-lucide="user-round-check"></i>
+            <span>Access Requests</span>
           </a>
 
           <a href="#competitionManagement" class="sidebar-link">
-            Project Submission Management
+            <i data-lucide="calendar-days"></i>
+            <span>Project Submission Management</span>
           </a>
+
           <p class="sidebar-label">PROJECT MANAGEMENT</p>
 
-          <a href="#insertProject" class="sidebar-link">Insert Project</a>
+          <a href="#insertProject" class="sidebar-link">
+            <i data-lucide="upload"></i>
+            <span>Insert Project</span>
+          </a>
 
           <a href="#createStudentAccount" class="sidebar-link">
-            Create Student Account
+            <i data-lucide="user-plus"></i>
+            <span>Create Student Account</span>
           </a>
-          <a href="#manageProjects" class="sidebar-link">Manage Projects</a>
+
+          <a href="#manageProjects" class="sidebar-link">
+            <i data-lucide="folder-cog"></i>
+            <span>Manage Projects</span>
+          </a>
 
           <a href="#manageStudents" class="sidebar-link">
-            Student Account Management
+            <i data-lucide="users"></i>
+            <span>Student Account Management</span>
           </a>
 
-          <a href="#currentTopProjects" class="sidebar-link">Top Projects</a>
+          <a href="#currentTopProjects" class="sidebar-link">
+            <i data-lucide="trophy"></i>
+            <span>Top Projects</span>
+          </a>
 
           <p class="sidebar-label">ACTIVITY</p>
 
-          <a href="#adminActivity" class="sidebar-link"> Activity Log </a>
+          <a href="#adminActivity" class="sidebar-link">
+            <i data-lucide="history"></i>
+            <span>Activity Log</span>
+          </a>
         </nav>
 
         <div class="sidebar-footer">
@@ -223,33 +249,47 @@
         </section>
 
         <!-- RECENT PROJECTS -->
+
         <section class="admin-section" id="recentProjects">
           <div class="request-header">
             <div>
               <h2>Recent Projects</h2>
               <p>Recently uploaded projects from contributors.</p>
             </div>
+
+            <a href="../index.html#latestProjects" class="admin-manage-button">
+              View All Projects
+            </a>
           </div>
 
           <div id="recentProjectList">Loading recent projects...</div>
         </section>
 
-        <!-- Project Analytics -->
+        <!-- Recent Student Submissions -->
+        <section class="admin-section" id="recentSubmissions">
+          <div class="request-header">
+            <div>
+              <h2>Recent Student Submissions</h2>
+              <p>Latest project submissions from students.</p>
+            </div>
+          </div>
+
+          <div id="recentSubmissionList">Loading recent submissions...</div>
+        </section>
 
         <!-- ACCESS REQUESTS -->
         <section class="admin-section" id="accessRequests">
           <div class="request-header">
             <div>
               <h2>Access Requests</h2>
-              <p>Review users requesting permission to upload projects.</p>
+              <p>Recently submitted requests for project upload permission.</p>
             </div>
 
-            <button id="refreshButton">Refresh</button>
+            <a href="admin_access_requests.html" class="admin-manage-button">
+              Manage All Requests
+            </a>
           </div>
-
-          <p id="message"></p>
-
-          <div id="requestList">Loading requests...</div>
+          <div id="dashboardAccessRequestList">Loading access requests...</div>
         </section>
 
         <!-- PROJECT SUBMISSION MANAGEMENT -->
@@ -257,51 +297,19 @@
           <div class="request-header">
             <div>
               <h2>Project Submission Management</h2>
-              <p>Create and manage student submission programs.</p>
-            </div>
-          </div>
-
-          <div class="competition-create-container">
-            <div class="competition-create-header">
-              <h3>Create New Submission Program</h3>
-              <p>Set up a new program for student project submissions.</p>
+              <p>Recently created student submission programs.</p>
             </div>
 
-            <form id="competitionForm" class="competition-create-form">
-              <div class="competition-form-group">
-                <label for="competitionName">Program Name</label>
-                <input
-                  type="text"
-                  id="competitionName"
-                  placeholder="e.g. Monthly Project Submission"
-                  required
-                />
-              </div>
-
-              <div class="competition-form-group">
-                <label for="competitionDuration">Duration (Months)</label>
-                <input
-                  type="number"
-                  id="competitionDuration"
-                  placeholder="Enter duration"
-                  min="1"
-                  step="1"
-                  value="6"
-                  required
-                />
-              </div>
-
-              <button type="submit" id="createCompetitionButton">
-                Create Program
-              </button>
-            </form>
-
-            <p id="competitionMessage"></p>
+            <a
+              href="admin_project_submission_management.html"
+              class="admin-manage-button"
+            >
+              Manage All Programs
+            </a>
           </div>
 
-          <div class="competition-list-container">
-            <h3>Submission History</h3>
-            <div id="competitionList">Loading submissions...</div>
+          <div id="dashboardCompetitionList">
+            Loading submission programs...
           </div>
         </section>
 
@@ -461,58 +469,20 @@
         </section>
 
         <!-- MANAGE PROJECTS -->
+
         <section class="admin-section" id="manageProjects">
-          <h2>Manage Projects</h2>
-          <p>Search, filter, and manage submitted projects.</p>
-
-          <div class="project-filter-container">
-            <input
-              type="text"
-              id="projectSearch"
-              placeholder="Search by title, author, or category..."
-            />
-
-            <select id="categoryFilter">
-              <option value="">All Categories</option>
-              <option value="Web Development">Web Development</option>
-              <option value="Game Development">Game Development</option>
-              <option value="Mobile Development">Mobile Development</option>
-              <option value="Artificial Intelligence">
-                Artificial Intelligence
-              </option>
-              <option value="Machine Learning">Machine Learning</option>
-              <option value="Other">Other</option>
-            </select>
-
-            <select id="statusFilter">
-              <option value="">All Projects</option>
-              <option value="active">Active Projects</option>
-              <option value="archived">Archived Projects</option>
-              <option value="top">Top Projects</option>
-              <option value="regular">Regular Projects</option>
-            </select>
-          </div>
-
-          <div class="bulk-project-toolbar">
-            <label class="bulk-select-label">
-              <input type="checkbox" id="selectAllProjects" />
-              Select All
-            </label>
-
-            <span id="selectedProjectCount">0 projects selected</span>
-
-            <div class="bulk-project-actions">
-              <button type="button" id="bulkArchiveButton" disabled>
-                Archive Selected
-              </button>
-
-              <button type="button" id="bulkRestoreButton" disabled>
-                Restore Selected
-              </button>
+          <div class="request-header">
+            <div>
+              <h2>Manage Projects</h2>
+              <p>View and manage all submitted projects.</p>
             </div>
+
+            <a href="admin_manage_projects.html" class="admin-manage-button">
+              Manage All Projects
+            </a>
           </div>
 
-          <div id="adminProjectList">Loading projects...</div>
+          <div id="dashboardProjectList">Loading recent projects...</div>
         </section>
 
         <!-- STUDENT ACCOUNT MANAGEMENT -->
@@ -651,9 +621,11 @@
     <script src="../js/supabase.js"></script>
     <script src="../js/navbar.js"></script>
     <script src="../js/admin_dashboard.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- CLOSE MOBILE SIDEBAR AFTER NAVIGATION -->
     <script>
+      lucide.createIcons();
       document.querySelectorAll(".sidebar-link").forEach((link) => {
         link.addEventListener("click", () => {
           document.getElementById("adminNavToggle").checked = false;

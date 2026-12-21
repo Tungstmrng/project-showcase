@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Manage Projects | Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+    <link rel="stylesheet" href="../css/admin_manage_projects.css" />
+  </head>
+
+  <body class="manage-projects-page" data-base-path="../">
+    <div id="siteNavbar"></div>
+
+    <main class="admin-content">
+      <header class="admin-header">
+        <div>
+          <p class="admin-breadcrumb">Administration / Manage Projects</p>
+          <h1>Manage Projects</h1>
+          <p>Search, filter, and manage submitted projects.</p>
+        </div>
+      </header>
+
+      <section class="admin-section" id="manageProjects">
+        <h2>All Projects</h2>
+        <p>Search, filter, and manage submitted projects.</p>
+
+        <div class="project-filter-container">
+          <input
+            type="text"
+            id="projectSearch"
+            placeholder="Search by title, author, or category..."
+          />
+
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Web Development">Web Development</option>
+            <option value="Game Development">Game Development</option>
+            <option value="Mobile Development">Mobile Development</option>
+            <option value="Artificial Intelligence">
+              Artificial Intelligence
+            </option>
+            <option value="Machine Learning">Machine Learning</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select id="statusFilter">
+            <option value="">All Projects</option>
+            <option value="active">Active Projects</option>
+            <option value="archived">Archived Projects</option>
+            <option value="top">Top Projects</option>
+            <option value="regular">Regular Projects</option>
+          </select>
+        </div>
+
+        <div class="bulk-project-toolbar">
+          <label class="bulk-select-label">
+            <input type="checkbox" id="selectAllProjects" />
+            Select All
+          </label>
+
+          <span id="selectedProjectCount">0 projects selected</span>
+
+          <div class="bulk-project-actions">
+            <button type="button" id="bulkArchiveButton" disabled>
+              Archive Selected
+            </button>
+
+            <button type="button" id="bulkRestoreButton" disabled>
+              Restore Selected
+            </button>
+          </div>
+        </div>
+
+        <div id="adminProjectList">Loading projects...</div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin_manage_projects.js"></script>
+  </body>
+</html>

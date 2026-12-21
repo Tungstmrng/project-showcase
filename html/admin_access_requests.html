@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Access Requests | Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+    <link rel="stylesheet" href="../css/admin_access_requests.css" />
+  </head>
+
+  <body class="access-requests-page" data-base-path="../">
+    <div id="siteNavbar"></div>
+
+    <main class="admin-content">
+      <header class="admin-header">
+        <div>
+          <p class="admin-breadcrumb">Administration / Access Requests</p>
+          <h1>Access Requests</h1>
+          <p>Review users requesting permission to upload projects.</p>
+        </div>
+      </header>
+
+      <section class="admin-section">
+        <div class="request-header">
+          <div>
+            <h2>All Access Requests</h2>
+            <p>Review and manage project upload permission requests.</p>
+          </div>
+
+          <button type="button" id="refreshButton">Refresh</button>
+        </div>
+
+        <p id="message"></p>
+
+        <div id="requestList" class="request-list">Loading requests...</div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin_access_requests.js"></script>
+  </body>
+</html>

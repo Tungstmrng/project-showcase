@@ -1,27 +1,3 @@
-const requestList = document.getElementById("requestList");
-const message = document.getElementById("message");
-const refreshButton = document.getElementById("refreshButton");
-
-const competitionForm = document.getElementById("competitionForm");
-const competitionName = document.getElementById("competitionName");
-const competitionMessage = document.getElementById("competitionMessage");
-const competitionList = document.getElementById("competitionList");
-const createCompetitionButton = document.getElementById(
-  "createCompetitionButton",
-);
-const competitionDuration = document.getElementById("competitionDuration");
-
-const bulkArchiveButton = document.getElementById("bulkArchiveButton");
-const bulkRestoreButton = document.getElementById("bulkRestoreButton");
-
-bulkArchiveButton.addEventListener("click", () => {
-  bulkUpdateProjectArchive(true);
-});
-
-bulkRestoreButton.addEventListener("click", () => {
-  bulkUpdateProjectArchive(false);
-});
-
 let currentUser = null;
 let isAdminVerified = false;
 
@@ -72,86 +48,6 @@ async function checkAdmin() {
 }
 
 // Retrieve access requests
-async function loadRequests() {
-  requestList.textContent = "Loading requests...";
-  message.textContent = "";
-
-  const { data, error } = await supabaseClient.rpc(
-    "get_project_access_requests",
-  );
-
-  if (error) {
-    console.error(error);
-    requestList.textContent = "Failed to load requests.";
-    return;
-  }
-
-  displayRequests(data);
-}
-
-function displayRequests(requests) {
-  requestList.innerHTML = "";
-
-  if (!requests || requests.length === 0) {
-    requestList.textContent = "No access requests found.";
-    requestList.className = "request-list empty";
-    return;
-  }
-
-  requestList.className = "request-list";
-
-  requests.forEach((request) => {
-    const card = document.createElement("div");
-    card.className = "request-card";
-
-    const email = document.createElement("h3");
-    email.textContent = request.user_email || "Unknown user";
-
-    const reason = document.createElement("p");
-    reason.className = "request-reason";
-    reason.textContent = request.reason || "No reason provided.";
-
-    const status = document.createElement("p");
-    status.className = "request-status";
-    status.dataset.status = request.status || "unknown";
-    status.textContent = `Status: ${request.status || "Unknown"}`;
-
-    const date = document.createElement("p");
-    date.className = "request-date";
-    date.textContent =
-      "Submitted: " + new Date(request.created_at).toLocaleString();
-
-    card.append(email, reason, status, date);
-
-    if (request.status === "pending") {
-      const actions = document.createElement("div");
-      actions.className = "request-actions";
-
-      const approveButton = document.createElement("button");
-      approveButton.type = "button";
-      approveButton.className = "approve-button";
-      approveButton.textContent = "Approve";
-
-      const rejectButton = document.createElement("button");
-      rejectButton.type = "button";
-      rejectButton.className = "reject-button";
-      rejectButton.textContent = "Reject";
-
-      approveButton.addEventListener("click", () => {
-        reviewRequest(request.id, "approved");
-      });
-
-      rejectButton.addEventListener("click", () => {
-        reviewRequest(request.id, "rejected");
-      });
-
-      actions.append(approveButton, rejectButton);
-      card.appendChild(actions);
-    }
-
-    requestList.appendChild(card);
-  });
-}
 
 // Load student submissions
 async function loadStudentSubmissions() {
@@ -481,65 +377,19 @@ async function reviewStudentSubmission(submissionId, decision) {
   await loadActivityLogs();
 }
 
-// Approve or reject a request
-async function reviewRequest(requestId, newStatus) {
-  const confirmed = confirm(
-    `Are you sure you want to ${newStatus} this request?`,
-  );
-
-  if (!confirmed) return;
-
-  message.textContent = "Updating request...";
-
-  const { data, error } = await supabaseClient
-    .from("project_access_requests")
-    .update({
-      status: newStatus,
-      reviewed_at: new Date().toISOString(),
-      reviewed_by: currentUser.id,
-    })
-    .eq("id", requestId)
-    .eq("status", "pending")
-    .select();
-
-  if (error) {
-    console.error(error);
-    message.textContent = "Failed to update request.";
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    message.textContent =
-      "Request was not updated. It may have already been reviewed.";
-    return;
-  }
-
-  message.textContent = `Request successfully ${newStatus}!`;
-
-  await logAdminActivity(
-    `request_${newStatus}`,
-    `Admin ${newStatus} an access request. Request ID: ${requestId}`,
-  );
-
-  await loadRequests();
-  await loadDashboardStats();
-  await loadActivityLogs();
-}
-
-// Refresh button
-refreshButton.addEventListener("click", loadRequests);
-
 // Initialize dashboard
 async function initializeDashboard() {
   const isAdmin = await checkAdmin();
 
   if (isAdmin) {
     await loadDashboardStats();
-    await loadRequests();
-    await loadAdminProjects();
+    await loadRecentAdminProjects();
+    await loadCurrentTopProjects();
     await loadRecentProjects();
+    await loadRecentStudentSubmissions();
+    await loadRecentCompetitions();
+    await loadRecentAccessRequests();
     await loadActivityLogs();
-    await loadCompetitions();
     await loadProjectsByCategoryChart();
     await loadStudentAccounts();
   }
@@ -713,15 +563,7 @@ if (adminProjectForm) {
   });
 }
 
-const adminProjectList = document.getElementById("adminProjectList");
 const topProjectList = document.getElementById("topProjectList");
-
-let allAdminProjects = [];
-const selectedProjectIds = new Set();
-
-const projectSearch = document.getElementById("projectSearch");
-const categoryFilter = document.getElementById("categoryFilter");
-const statusFilter = document.getElementById("statusFilter");
 
 // Load all projects from Supabase
 
@@ -780,8 +622,13 @@ async function loadDashboardStats() {
     document.getElementById("approvedUsers").textContent = "Error";
     console.error("Approved users error:", approvedError);
   } else {
+    // Remove NULL user IDs and count unique approved students.
     const uniqueUserIds = [
-      ...new Set((approvedRows || []).map((request) => request.user_id)),
+      ...new Set(
+        (approvedRows || [])
+          .map((request) => request.user_id)
+          .filter((userId) => userId !== null),
+      ),
     ];
 
     let approvedContributorCount = 0;
@@ -799,6 +646,7 @@ async function loadDashboardStats() {
         document.getElementById("approvedUsers").textContent = "Error";
       } else {
         approvedContributorCount = contributorProfiles.length;
+
         document.getElementById("approvedUsers").textContent =
           approvedContributorCount;
       }
@@ -823,10 +671,9 @@ async function loadDashboardStats() {
   if (archivedError) console.error(archivedError);
 }
 
-async function loadAdminProjects() {
-  if (!adminProjectList || !topProjectList) return;
+async function loadCurrentTopProjects() {
+  if (!topProjectList) return;
 
-  adminProjectList.textContent = "Loading projects...";
   topProjectList.textContent = "Loading top projects...";
 
   const { data: projects, error } = await supabaseClient
@@ -836,25 +683,42 @@ async function loadAdminProjects() {
       id,
       title,
       author_name,
-      category,
-      is_top,
-      is_archived,
-      created_at
+      category
     `,
     )
+    .eq("is_top", true)
+    .eq("is_archived", false)
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Load admin projects error:", error);
-
-    adminProjectList.textContent = "Failed to load projects: " + error.message;
-
+    console.error("Load top projects error:", error);
     topProjectList.textContent = "Unable to load top projects.";
     return;
   }
 
-  allAdminProjects = projects || [];
-  displayAdminProjects(allAdminProjects);
+  topProjectList.innerHTML = "";
+
+  if (!projects || projects.length === 0) {
+    topProjectList.textContent = "No top projects yet.";
+    return;
+  }
+
+  projects.forEach((project) => {
+    const card = document.createElement("div");
+    card.className = "admin-project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const author = document.createElement("p");
+    author.textContent = "Author: " + (project.author_name || "Unknown author");
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (project.category || "Uncategorized");
+
+    card.append(title, author, category);
+    topProjectList.appendChild(card);
+  });
 }
 
 function displayAdminProjects(projects) {
@@ -863,11 +727,6 @@ function displayAdminProjects(projects) {
 
   // Reset selection whenever the project list is refreshed.
   selectedProjectIds.clear();
-
-  const selectAllCheckbox = document.getElementById("selectAllProjects");
-  const selectedCount = document.getElementById("selectedProjectCount");
-  const bulkArchiveButton = document.getElementById("bulkArchiveButton");
-  const bulkRestoreButton = document.getElementById("bulkRestoreButton");
 
   function updateSelectionUI(visibleProjects) {
     const count = selectedProjectIds.size;
@@ -1359,17 +1218,141 @@ async function loadRecentProjects() {
   container.appendChild(viewAllLink);
 }
 
-projectSearch.addEventListener("input", () => {
-  displayAdminProjects(allAdminProjects);
-});
+// ==========================================
+// RECENT STUDENT SUBMISSIONS
+// ==========================================
 
-categoryFilter.addEventListener("change", () => {
-  displayAdminProjects(allAdminProjects);
-});
+async function loadRecentStudentSubmissions() {
+  const container = document.getElementById("recentSubmissionList");
 
-statusFilter.addEventListener("change", () => {
-  displayAdminProjects(allAdminProjects);
-});
+  if (!container) return;
+
+  container.textContent = "Loading recent submissions...";
+
+  // Retrieve the latest 5 submissions.
+  const { data: submissions, error } = await supabaseClient
+    .from("project_submissions")
+    .select(
+      `
+      id,
+      user_id,
+      title,
+      status,
+      created_at
+    `,
+    )
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  if (error) {
+    console.error("Recent student submissions error:", error);
+    container.textContent = "Failed to load recent submissions.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!submissions || submissions.length === 0) {
+    container.textContent = "No student submissions found.";
+    return;
+  }
+
+  // Retrieve profiles only for valid, existing user IDs.
+  const userIds = [
+    ...new Set(
+      submissions
+        .map((submission) => submission.user_id)
+        .filter((userId) => userId !== null),
+    ),
+  ];
+
+  let profileMap = new Map();
+
+  if (userIds.length > 0) {
+    const { data: profiles, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("user_id, full_name, level")
+      .in("user_id", userIds);
+
+    if (profileError) {
+      console.error("Recent submission profiles error:", profileError);
+    } else {
+      profileMap = new Map(
+        (profiles || []).map((profile) => [profile.user_id, profile]),
+      );
+    }
+  }
+
+  // Create submission table.
+  const tableWrapper = document.createElement("div");
+  tableWrapper.className = "recent-submission-table-wrapper";
+
+  const table = document.createElement("table");
+  table.className = "recent-submission-table";
+
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>Project Title</th>
+        <th>Student</th>
+        <th>Level</th>
+        <th>Submitted</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+
+  const tbody = table.querySelector("tbody");
+
+  submissions.forEach((submission) => {
+    const profile = profileMap.get(submission.user_id);
+
+    const row = document.createElement("tr");
+
+    const titleCell = document.createElement("td");
+    titleCell.textContent = submission.title || "Untitled Project";
+
+    const studentCell = document.createElement("td");
+    studentCell.textContent =
+      submission.user_id === null
+        ? "Former Student"
+        : profile?.full_name || "Unknown Student";
+
+    const levelCell = document.createElement("td");
+    levelCell.textContent = profile?.level || "-";
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = submission.created_at
+      ? new Date(submission.created_at).toLocaleDateString()
+      : "-";
+
+    const statusCell = document.createElement("td");
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "recent-submission-status";
+    statusBadge.dataset.status = submission.status || "unknown";
+    statusBadge.textContent = (submission.status || "Unknown").toUpperCase();
+
+    statusCell.appendChild(statusBadge);
+
+    row.append(titleCell, studentCell, levelCell, dateCell, statusCell);
+
+    tbody.appendChild(row);
+  });
+
+  tableWrapper.appendChild(table);
+  container.appendChild(tableWrapper);
+
+  // View all submissions link.
+  const viewAllLink = document.createElement("a");
+
+  viewAllLink.href = "admin_student_submissions.html";
+  viewAllLink.textContent = "View All Submissions →";
+  viewAllLink.className = "admin-view-all-submissions";
+
+  container.appendChild(viewAllLink);
+}
 
 async function logAdminActivity(action, details) {
   if (!currentUser || !isAdminVerified) return;
@@ -1531,10 +1514,12 @@ if (createStudentForm) {
   });
 }
 
-async function loadCompetitions() {
-  if (!competitionList) return;
+async function loadRecentCompetitions() {
+  const container = document.getElementById("dashboardCompetitionList");
 
-  competitionList.textContent = "Loading competitions...";
+  if (!container) return;
+
+  container.textContent = "Loading submission programs...";
 
   const { data: competitions, error } = await supabaseClient
     .from("competitions")
@@ -1544,261 +1529,49 @@ async function loadCompetitions() {
       name,
       duration_months,
       status,
-      created_at,
-      competition_months (
-        id,
-        month_number,
-        status,
-        started_at,
-        closed_at
-      )
+      created_at
     `,
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(3);
 
   if (error) {
-    console.error("Load competitions error:", error);
-    competitionList.textContent =
-      "Failed to load competitions: " + error.message;
+    console.error("Load recent competitions error:", error);
+    container.textContent = "Failed to load submission programs.";
     return;
   }
 
-  displayCompetitions(competitions || []);
-}
+  container.innerHTML = "";
 
-function displayCompetitions(competitions) {
-  competitionList.innerHTML = "";
-
-  if (competitions.length === 0) {
-    competitionList.textContent = "No submission programs created yet.";
+  if (!competitions || competitions.length === 0) {
+    container.textContent = "No submission programs created yet.";
     return;
   }
 
   competitions.forEach((competition) => {
     const card = document.createElement("div");
-    card.className = "competition-card";
+    card.className = "dashboard-competition-card";
 
-    // CARD HEADER
-    const header = document.createElement("div");
-    header.className = "competition-card-header";
+    const information = document.createElement("div");
+    information.className = "dashboard-competition-info";
 
     const title = document.createElement("h3");
     title.textContent = competition.name;
 
+    const duration = document.createElement("p");
+    duration.textContent = `${competition.duration_months} Months`;
+
     const status = document.createElement("span");
     status.className = "competition-status";
-    status.dataset.status = competition.status;
-    status.textContent = competition.status.toUpperCase();
+    status.dataset.status = competition.status || "unknown";
+    status.textContent = (competition.status || "Unknown").toUpperCase();
 
-    header.append(title, status);
+    information.append(title, duration);
 
-    // PROGRAM INFORMATION
-    const information = document.createElement("div");
-    information.className = "competition-information";
+    card.append(information, status);
 
-    const duration = document.createElement("div");
-    duration.className = "competition-info-item";
-
-    duration.innerHTML = `
-      <span>Duration</span>
-      <strong>${competition.duration_months} Months</strong>
-    `;
-
-    const totalPeriods = document.createElement("div");
-    totalPeriods.className = "competition-info-item";
-
-    totalPeriods.innerHTML = `
-      <span>Total Periods</span>
-      <strong>${competition.duration_months} Periods</strong>
-    `;
-
-    information.append(duration, totalPeriods);
-
-    // SUBMISSION PERIODS
-    const periodsSection = document.createElement("div");
-    periodsSection.className = "competition-periods";
-
-    const periodsHeader = document.createElement("h4");
-    periodsHeader.textContent = "Submission Periods";
-
-    const monthsContainer = document.createElement("div");
-    monthsContainer.className = "competition-months";
-
-    const months = [...(competition.competition_months || [])].sort(
-      (a, b) => a.month_number - b.month_number,
-    );
-
-    months.forEach((month, index) => {
-      const monthItem = document.createElement("div");
-      monthItem.className = "competition-month-item";
-
-      const monthInfo = document.createElement("div");
-      monthInfo.className = "competition-month-info";
-
-      const monthName = document.createElement("strong");
-      monthName.textContent = `Period ${month.month_number}`;
-
-      const monthStatus = document.createElement("span");
-      monthStatus.className = "period-status";
-      monthStatus.dataset.status = month.status;
-      monthStatus.textContent = month.status.toUpperCase();
-
-      monthInfo.append(monthName, monthStatus);
-
-      const actions = document.createElement("div");
-      actions.className = "competition-month-actions";
-
-      const previousMonthClosed =
-        index === 0 || months[index - 1].status === "closed";
-
-      // OPEN PERIOD BUTTON
-      if (month.status === "locked" && previousMonthClosed) {
-        const startButton = document.createElement("button");
-
-        startButton.textContent = "Open Period";
-        startButton.className = "start-month-button";
-
-        startButton.addEventListener("click", async () => {
-          await manageCompetitionMonth(
-            "start_competition_month",
-            month.id,
-            "start",
-            competition.name,
-            month.month_number,
-          );
-        });
-
-        actions.appendChild(startButton);
-      }
-
-      // CLOSE PERIOD BUTTON
-      if (month.status === "active") {
-        const closeButton = document.createElement("button");
-
-        closeButton.textContent = "Close Period";
-        closeButton.className = "close-month-button";
-
-        closeButton.addEventListener("click", async () => {
-          await manageCompetitionMonth(
-            "close_competition_month",
-            month.id,
-            "close",
-            competition.name,
-            month.month_number,
-          );
-        });
-
-        actions.appendChild(closeButton);
-      }
-
-      monthItem.append(monthInfo, actions);
-      monthsContainer.appendChild(monthItem);
-    });
-
-    periodsSection.append(periodsHeader, monthsContainer);
-
-    card.append(header, information, periodsSection);
-
-    competitionList.appendChild(card);
+    container.appendChild(card);
   });
-}
-
-// ==========================================
-// CREATE COMPETITION
-// ==========================================
-
-if (competitionForm) {
-  competitionForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const name = competitionName.value.trim();
-    const duration = Number(competitionDuration.value);
-
-    // Validate inputs
-    if (!name) {
-      competitionMessage.textContent = "Please enter a competition name.";
-      return;
-    }
-
-    if (!Number.isInteger(duration) || duration < 1) {
-      competitionMessage.textContent =
-        "Duration must be a whole number of at least 1 month.";
-      return;
-    }
-
-    createCompetitionButton.disabled = true;
-    competitionMessage.textContent = "Creating competition...";
-
-    const { data, error } = await supabaseClient.rpc("create_competition", {
-      p_name: name,
-      p_duration_months: duration,
-    });
-
-    if (error) {
-      console.error("Create competition error:", error);
-
-      competitionMessage.textContent =
-        "Failed to create competition: " + error.message;
-
-      createCompetitionButton.disabled = false;
-      return;
-    }
-
-    competitionMessage.textContent = "Competition created successfully!";
-
-    console.log("New competition ID:", data);
-
-    competitionForm.reset();
-
-    await loadCompetitions();
-
-    createCompetitionButton.disabled = false;
-  });
-}
-
-// ==========================================
-// MANAGE COMPETITION MONTHS
-// ==========================================
-
-async function manageCompetitionMonth(
-  functionName,
-  monthId,
-  action,
-  competitionName,
-  monthNumber,
-) {
-  const confirmed = confirm(
-    `Are you sure you want to ${action} Period ${monthNumber} of "${competitionName}"?`,
-  );
-
-  if (!confirmed) return;
-
-  const { error } = await supabaseClient.rpc(functionName, {
-    p_month_id: monthId,
-  });
-
-  if (error) {
-    console.error("Competition month error:", error);
-
-    alert("Failed to " + action + " month: " + error.message);
-    return;
-  }
-
-  // Record admin activity after successful operation
-  const activityAction =
-    action === "close"
-      ? "competition_period_closed"
-      : "competition_period_opened";
-
-  const activityDetails = `Admin ${action === "close" ? "closed" : "opened"} Period ${monthNumber} of "${competitionName}".`;
-
-  await logAdminActivity(activityAction, activityDetails);
-
-  alert(`Competition Period ${monthNumber} successfully ${action}ed!`);
-
-  // Refresh dashboard information
-  await loadCompetitions();
-  await loadActivityLogs();
 }
 
 async function loadStudentAccounts() {
@@ -1837,8 +1610,6 @@ async function loadStudentAccounts() {
 }
 
 // Display student accounts
-
-// Display student accounts
 function displayStudentAccounts(students) {
   studentTableBody.innerHTML = "";
 
@@ -1863,10 +1634,11 @@ function displayStudentAccounts(students) {
     const level = document.createElement("td");
     level.textContent = student.level || "-";
 
-    // Edit button
+    // Action buttons
     const actions = document.createElement("td");
     actions.className = "student-table-actions";
 
+    // Edit button
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.textContent = "Edit";
@@ -1876,12 +1648,95 @@ function displayStudentAccounts(students) {
       openEditStudentModal(student);
     });
 
-    actions.appendChild(editButton);
+    // Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-student-button";
+
+    deleteButton.addEventListener("click", () => {
+      deleteStudentAccount(student, deleteButton);
+    });
+
+    actions.append(editButton, deleteButton);
 
     row.append(username, fullName, level, actions);
 
     studentTableBody.appendChild(row);
   });
+}
+
+async function deleteStudentAccount(student, deleteButton) {
+  if (!currentUser || !isAdminVerified) {
+    alert("Admin access has not been verified.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Are you sure you want to delete this student account?\n\n` +
+      `Username: ${student.username}\n` +
+      `Full Name: ${student.full_name}\n` +
+      `Level: ${student.level}\n\n` +
+      `The student will no longer be able to log in.\n` +
+      `Their projects and submission history will be preserved.\n\n` +
+      `This action cannot be undone.`,
+  );
+
+  if (!confirmed) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Deleting...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "delete-student-account",
+      {
+        body: {
+          userId: student.user_id,
+        },
+      },
+    );
+
+    if (error) {
+      let errorMessage = "Failed to delete student account.";
+
+      try {
+        if (error.context) {
+          const responseData = await error.context.json();
+          errorMessage = responseData.error || errorMessage;
+        } else {
+          errorMessage = error.message || errorMessage;
+        }
+      } catch (parseError) {
+        console.error("Could not read deletion response:", parseError);
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    // Record admin activity
+    await logAdminActivity(
+      "student_account_deleted",
+      `Deleted student account: ${student.username} (${student.full_name}).`,
+    );
+
+    alert("Student account deleted successfully.");
+
+    // Refresh student table and activity logs
+    await loadStudentAccounts();
+    await loadActivityLogs();
+  } catch (error) {
+    console.error("Delete student account error:", error);
+
+    alert(error.message || "Failed to delete student account.");
+
+    deleteButton.disabled = false;
+    deleteButton.textContent = "Delete";
+  }
 }
 
 // Filter student accounts
@@ -2063,3 +1918,115 @@ editStudentForm.addEventListener("submit", async (event) => {
     saveEditStudentButton.textContent = "Save Changes";
   }
 });
+
+async function loadRecentAccessRequests() {
+  const container = document.getElementById("dashboardAccessRequestList");
+
+  if (!container) return;
+
+  container.textContent = "Loading access requests...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "get_project_access_requests",
+  );
+
+  if (error) {
+    console.error("Recent access requests error:", error);
+    container.textContent = "Failed to load access requests.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  const requests = (data || [])
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 3);
+
+  if (requests.length === 0) {
+    container.textContent = "No access requests found.";
+    return;
+  }
+
+  requests.forEach((request) => {
+    const card = document.createElement("div");
+    card.className = "request-card";
+
+    const email = document.createElement("h3");
+    email.textContent = request.user_email || "Unknown user";
+
+    const reason = document.createElement("p");
+    reason.className = "request-reason";
+    reason.textContent = request.reason || "No reason provided.";
+
+    const status = document.createElement("p");
+    status.className = "request-status";
+    status.dataset.status = request.status || "unknown";
+    status.textContent = `Status: ${request.status || "Unknown"}`;
+
+    const date = document.createElement("p");
+    date.className = "request-date";
+    date.textContent = request.created_at
+      ? "Submitted: " + new Date(request.created_at).toLocaleString()
+      : "Submitted: -";
+
+    card.append(email, reason, status, date);
+    container.appendChild(card);
+  });
+}
+
+async function loadRecentAdminProjects() {
+  const container = document.getElementById("recentProjectList");
+
+  if (!container) return;
+
+  container.textContent = "Loading recent projects...";
+
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select(
+      `
+      id,
+      title,
+      author_name,
+      category,
+      created_at
+    `,
+    )
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  if (error) {
+    console.error("Recent projects error:", error);
+    container.textContent = "Failed to load recent projects.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!projects || projects.length === 0) {
+    container.textContent = "No projects found.";
+    return;
+  }
+
+  projects.forEach((project) => {
+    const card = document.createElement("div");
+    card.className = "recent-project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const author = document.createElement("p");
+    author.textContent = "Author: " + (project.author_name || "Unknown author");
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (project.category || "Uncategorized");
+
+    const date = document.createElement("p");
+    date.textContent = project.created_at
+      ? "Uploaded: " + new Date(project.created_at).toLocaleDateString()
+      : "Uploaded: -";
+
+    card.append(title, author, category, date);
+    container.appendChild(card);
+  });
+}

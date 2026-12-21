@@ -1,0 +1,93 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Project Submission Management | Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+    <link rel="stylesheet" href="../css/admin_competitions.css" />
+  </head>
+
+  <body data-base-path="../">
+    &#x20;
+    <div id="siteNavbar">\</div>
+
+    <main class="admin-content">
+      <header class="admin-header">
+        <div>
+          <p class="admin-breadcrumb">
+            Administration / Project Submission Management
+          </p>
+          <h1>Project Submission Management</h1>
+          <p>Create and manage student submission programs.</p>
+        </div>
+      </header>
+
+      <!-- Create Submission Program -->
+      <section class="admin-section">
+        <div class="request-header">
+          <div>
+            <h2>Create New Submission Program</h2>
+            <p>Set up a new program for student project submissions.</p>
+          </div>
+        </div>
+
+        <div class="competition-create-container">
+          <form id="competitionForm" class="competition-create-form">
+            <div class="competition-form-group">
+              <label for="competitionName">Program Name</label>
+              <input
+                type="text"
+                id="competitionName"
+                placeholder="e.g. Monthly Project Submission"
+                required
+              />
+            </div>
+
+            <div class="competition-form-group">
+              <label for="competitionDuration">Duration (Months)</label>
+              <input
+                type="number"
+                id="competitionDuration"
+                placeholder="Enter duration"
+                min="1"
+                step="1"
+                value="6"
+                required
+              />
+            </div>
+
+            <button type="submit" id="createCompetitionButton">
+              Create Program
+            </button>
+          </form>
+
+          <p id="competitionMessage"></p>
+        </div>
+      </section>
+
+      <!-- Submission History -->
+      <section class="admin-section">
+        <div class="request-header">
+          <div>
+            <h2>Submission History</h2>
+            <p>View and manage previously created submission programs.</p>
+          </div>
+
+          <button type="button" id="refreshCompetitionsButton">Refresh</button>
+        </div>
+
+        <div id="competitionList">Loading submissions...</div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin_project_submission_management.js"></script>
+  </body>
+</html>
