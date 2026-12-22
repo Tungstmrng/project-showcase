@@ -41,7 +41,7 @@ async function loadNavbar() {
   // Logged-in navigation
   if (user) {
     links += `
-        <a href="${basePath}html/my_projects.html">My Projects</a>
+        <a href="${basePath}html/student_projects.html">My Projects</a>
     `;
 
     if (isAdmin) {

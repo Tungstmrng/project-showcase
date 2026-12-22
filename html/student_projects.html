@@ -23,12 +23,70 @@
       </section>
 
       <section class="student-projects-content">
-        <h2>Approved Projects</h2>
+        <div class="student-projects-heading">
+          <h2 id="projectsHeading">Student Projects</h2>
+
+          <a
+            href="add_project.html"
+            id="addProjectButton"
+            class="add-project-button"
+            style="display: none"
+          >
+            + Add New Project
+          </a>
+        </div>
 
         <p id="projectStatus">Loading projects...</p>
 
         <div id="studentProjectList" class="project-grid"></div>
       </section>
+      <!-- EDIT PROJECT MODAL -->
+      <div id="editProjectModal" class="edit-modal">
+        <div class="edit-modal-content">
+          <div class="edit-modal-header">
+            <h2>Edit Project</h2>
+            <button type="button" id="closeEditModal">&times;</button>
+          </div>
+
+          <form id="editProjectForm">
+            <label for="editTitle">Project Title</label>
+            <input type="text" id="editTitle" required />
+
+            <label for="editAuthor">Author Name</label>
+            <input type="text" id="editAuthor" required />
+
+            <label for="editCategory">Category</label>
+            <input type="text" id="editCategory" required />
+
+            <label for="editDescription">Description</label>
+            <textarea id="editDescription" required></textarea>
+
+            <label for="editTechnologies">Technologies</label>
+            <input
+              type="text"
+              id="editTechnologies"
+              placeholder="HTML, CSS, JavaScript"
+            />
+
+            <label for="editImage">Replace Project Image (Optional)</label>
+            <input
+              type="file"
+              id="editImage"
+              accept="image/png,image/jpeg,image/webp"
+            />
+
+            <label for="editProjectUrl">Project URL</label>
+            <input type="url" id="editProjectUrl" />
+
+            <p id="editProjectMessage"></p>
+
+            <div class="edit-modal-actions">
+              <button type="button" id="cancelEdit">Cancel</button>
+              <button type="submit" id="saveEditButton">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
