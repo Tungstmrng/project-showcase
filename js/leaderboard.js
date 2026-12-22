@@ -52,7 +52,7 @@ async function loadLeaderboard() {
   // Retrieve student profiles.
   const { data: profiles, error: profileError } = await supabaseClient
     .from("profiles")
-    .select("user_id, username, full_name, level")
+    .select("user_id, username, full_name, level, avatar_url")
     .in("user_id", studentIds);
 
   if (profileError) {
@@ -95,6 +95,7 @@ async function loadLeaderboard() {
         username: profile.username,
         fullName: profile.full_name,
         level: profile.level,
+        avatarUrl: profile.avatar_url,
         totalProjects: 0,
         totalLikes: 0,
       };
@@ -202,12 +203,30 @@ async function loadLeaderboard() {
           const avatar = document.createElement("div");
           avatar.className = "podium-avatar";
 
-          avatar.textContent = displayName
-            .split(" ")
-            .filter((word) => word.length > 0)
-            .slice(0, 2)
-            .map((word) => word[0].toUpperCase())
-            .join("");
+          if (student.avatarUrl) {
+            const avatarImage = document.createElement("img");
+
+            avatarImage.src = student.avatarUrl;
+            avatarImage.alt = `${displayName}'s profile picture`;
+
+            avatarImage.onerror = () => {
+              avatar.textContent = displayName
+                .split(" ")
+                .filter((word) => word.length > 0)
+                .slice(0, 2)
+                .map((word) => word[0].toUpperCase())
+                .join("");
+            };
+
+            avatar.appendChild(avatarImage);
+          } else {
+            avatar.textContent = displayName
+              .split(" ")
+              .filter((word) => word.length > 0)
+              .slice(0, 2)
+              .map((word) => word[0].toUpperCase())
+              .join("");
+          }
 
           const name = document.createElement("h3");
           name.textContent = displayName;

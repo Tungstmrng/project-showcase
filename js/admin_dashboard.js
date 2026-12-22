@@ -1588,7 +1588,6 @@ async function loadStudentAccounts() {
   const { data: students, error } = await supabaseClient
     .from("profiles")
     .select("user_id, username, full_name, level")
-    .not("level", "is", null)
     .order("full_name", { ascending: true });
 
   if (error) {

@@ -15,7 +15,7 @@ async function loadStudentProjects() {
   // Get student profile
   const { data: student, error: studentError } = await supabaseClient
     .from("profiles")
-    .select("user_id, username, full_name, level")
+    .select("user_id, username, full_name, level, avatar_url")
     .eq("user_id", studentId)
     .single();
 
@@ -90,12 +90,31 @@ async function loadStudentProjects() {
 
   const avatar = document.createElement("div");
   avatar.className = "student-showcase-avatar";
-  avatar.textContent = displayName
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("");
+
+  if (student.avatar_url) {
+    const avatarImage = document.createElement("img");
+
+    avatarImage.src = student.avatar_url;
+    avatarImage.alt = `${displayName}'s profile picture`;
+
+    avatarImage.onerror = () => {
+      avatar.textContent = displayName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0].toUpperCase())
+        .join("");
+    };
+
+    avatar.appendChild(avatarImage);
+  } else {
+    avatar.textContent = displayName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join("");
+  }
 
   const name = document.createElement("h1");
   name.textContent = displayName;

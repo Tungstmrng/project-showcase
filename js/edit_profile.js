@@ -28,6 +28,14 @@ const profileInitials = document.getElementById("profileInitials");
 const saveProfileButton = document.getElementById("saveProfileButton");
 
 const profileMessage = document.getElementById("profileMessage");
+const emailInput = document.getElementById("email");
+
+const changePasswordForm = document.getElementById("changePasswordForm");
+const currentPasswordInput = document.getElementById("currentPassword");
+const newPasswordInput = document.getElementById("newPassword");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+const changePasswordButton = document.getElementById("changePasswordButton");
+const passwordMessage = document.getElementById("passwordMessage");
 
 // =========================================
 // INITIALIZATION
@@ -58,6 +66,7 @@ async function loadStudentProfile() {
 
     currentUser = user;
 
+    emailInput.value = user.email || "Email unavailable";
     // Get profile information
     const { data, error } = await supabaseClient
       .from("profiles")
@@ -67,7 +76,10 @@ async function loadStudentProfile() {
 
     if (error) {
       console.error("Load profile error:", error);
-      showMessage("Failed to load your profile.", true);
+      console.log("Authenticated User ID:", currentUser.id);
+      console.log("Profile query result:", data);
+
+      showMessage("Failed to load your profile: " + error.message, true);
       return;
     }
 
@@ -308,4 +320,93 @@ function showMessage(message, isError = false) {
   profileMessage.textContent = message;
 
   profileMessage.style.color = isError ? "#dc3545" : "#7045a5";
+}
+
+// =========================================
+// CHANGE PASSWORD
+// =========================================
+
+changePasswordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showPasswordMessage("Please log in again.", true);
+    return;
+  }
+
+  const currentPassword = currentPasswordInput.value;
+  const newPassword = newPasswordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  // Validate password
+  if (newPassword.length < 8) {
+    showPasswordMessage(
+      "New password must contain at least 8 characters.",
+      true,
+    );
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    showPasswordMessage("New passwords do not match.", true);
+    return;
+  }
+
+  if (currentPassword === newPassword) {
+    showPasswordMessage(
+      "Your new password must be different from your current password.",
+      true,
+    );
+    return;
+  }
+
+  changePasswordButton.disabled = true;
+  changePasswordButton.textContent = "Updating...";
+
+  try {
+    // Verify current password
+    const { error: verifyError } = await supabaseClient.auth.signInWithPassword(
+      {
+        email: currentUser.email,
+        password: currentPassword,
+      },
+    );
+
+    if (verifyError) {
+      throw new Error("Your current password is incorrect.");
+    }
+
+    // Update password
+    const { error: updateError } = await supabaseClient.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (updateError) {
+      throw updateError;
+    }
+
+    showPasswordMessage("Your password has been updated successfully!");
+
+    changePasswordForm.reset();
+  } catch (error) {
+    console.error("Change password error:", error);
+
+    showPasswordMessage(
+      error.message || "Failed to update your password.",
+      true,
+    );
+  } finally {
+    changePasswordButton.disabled = false;
+    changePasswordButton.textContent = "Update Password";
+  }
+});
+
+// =========================================
+// PASSWORD MESSAGE
+// =========================================
+
+function showPasswordMessage(message, isError = false) {
+  passwordMessage.textContent = message;
+
+  passwordMessage.style.color = isError ? "#dc3545" : "#7045a5";
 }

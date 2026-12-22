@@ -44,6 +44,21 @@
         <!-- Edit Profile Form -->
         <form id="editProfileForm" class="edit-profile-form">
           <!-- Full Name -->
+
+          <div class="profile-form-group">
+            <label for="email">Email Address</label>
+
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Loading email..."
+              disabled
+            />
+
+            <small>Your email address is managed by your account.</small>
+          </div>
+
           <div class="profile-form-group">
             <label for="fullName">Full Name</label>
 
@@ -103,6 +118,63 @@
             </button>
           </div>
         </form>
+
+        <!-- Change Password -->
+        <section class="change-password-section">
+          <div class="change-password-header">
+            <h2>Change Password</h2>
+            <p>Update your account password to keep your account secure.</p>
+          </div>
+
+          <form id="changePasswordForm">
+            <div class="profile-form-group">
+              <label for="currentPassword">Current Password</label>
+
+              <input
+                type="password"
+                id="currentPassword"
+                placeholder="Enter current password"
+                required
+              />
+            </div>
+
+            <div class="profile-form-group">
+              <label for="newPassword">New Password</label>
+
+              <input
+                type="password"
+                id="newPassword"
+                placeholder="Enter new password"
+                minlength="8"
+                required
+              />
+            </div>
+
+            <div class="profile-form-group">
+              <label for="confirmPassword">Confirm New Password</label>
+
+              <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm new password"
+                minlength="8"
+                required
+              />
+            </div>
+
+            <div class="edit-profile-actions">
+              <button
+                type="submit"
+                id="changePasswordButton"
+                class="save-profile-button"
+              >
+                Update Password
+              </button>
+            </div>
+          </form>
+
+          <p id="passwordMessage"></p>
+        </section>
 
         <!-- Status Message -->
         <p id="profileMessage"></p>
