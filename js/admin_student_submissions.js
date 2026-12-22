@@ -148,16 +148,30 @@ async function loadStudentSubmissions() {
   }
 
   // Get unique student IDs.
-  const userIds = [...new Set(submissions.map((item) => item.user_id))];
+  const userIds = [
+    ...new Set(
+      submissions
+        .map((item) => item.user_id)
+        .filter(
+          (userId) => userId && userId !== "null" && userId !== "undefined",
+        ),
+    ),
+  ];
 
   // Get student profile information.
-  const { data: profiles, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("user_id, full_name, level")
-    .in("user_id", userIds);
+  let profiles = [];
 
-  if (profileError) {
-    console.error("Load student profiles error:", profileError);
+  if (userIds.length > 0) {
+    const { data, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("user_id, full_name, level")
+      .in("user_id", userIds);
+
+    if (profileError) {
+      console.error("Load student profiles error:", profileError);
+    } else {
+      profiles = data || [];
+    }
   }
 
   const profileMap = new Map(
@@ -170,6 +184,7 @@ async function loadStudentSubmissions() {
   updateSubmissionStatistics();
   filterStudentSubmissions();
 }
+
 function updateSubmissionStatistics() {
   const total = allSubmissions.length;
 
