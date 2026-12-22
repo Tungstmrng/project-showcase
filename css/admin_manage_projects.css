@@ -148,3 +148,28 @@
   outline: 2px solid #7045a5;
   outline-offset: 3px;
 }
+
+/* Top 3 Ranking Highlights */
+
+.period-top-projects-table tbody tr:nth-child(1) td:first-child {
+  color: #b8860b;
+  font-weight: 700;
+}
+
+.period-top-projects-table tbody tr:nth-child(2) td:first-child {
+  color: #777;
+  font-weight: 700;
+}
+
+.period-top-projects-table tbody tr:nth-child(3) td:first-child {
+  color: #a66a3f;
+  font-weight: 700;
+}
+
+.period-top-projects-table tbody tr:hover {
+  background: #faf7fd;
+}
+
+.period-top-projects-table td:last-child {
+  color: #7045a5;
+}

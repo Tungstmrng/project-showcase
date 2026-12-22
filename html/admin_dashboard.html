@@ -81,10 +81,14 @@
           </a>
 
           <p class="sidebar-label">ACTIVITY</p>
+          <a href="#teacherRequests" class="sidebar-link" data-role="admin">
+            <i data-lucide="user-round-check"></i>
+            <span>Teacher Requests</span>
+          </a>
 
-          <a href="#adminActivity" class="sidebar-link">
-            <i data-lucide="history"></i>
-            <span>Activity Log</span>
+          <a href="#teacherRequests" class="sidebar-link" data-role="admin">
+            <i data-lucide="user-round-check"></i>
+            <span>Teacher Requests</span>
           </a>
         </nav>
 
@@ -592,6 +596,75 @@
                 <p id="editStudentMessage"></p>
               </form>
             </div>
+          </div>
+        </section>
+
+        <!-- STAFF MANAGEMENT -->
+        <section class="admin-section" id="staffManagement" data-role="admin">
+          <div class="request-header">
+            <div>
+              <h2>Staff Management</h2>
+              <p>
+                View registered staff accounts and assign administrative roles.
+              </p>
+            </div>
+
+            <button type="button" id="refreshStaffButton">Refresh</button>
+          </div>
+
+          <!-- SEARCH REGISTERED USERS -->
+          <div class="student-management-filters">
+            <input
+              type="text"
+              id="staffUserSearch"
+              placeholder="Search registered users by username or full name..."
+            />
+          </div>
+
+          <p id="staffManagementMessage"></p>
+
+          <!-- AVAILABLE USERS -->
+          <h3>Assign Staff Role</h3>
+
+          <div class="student-table-container">
+            <table class="student-management-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Current Role</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody id="availableStaffTableBody">
+                <tr>
+                  <td colspan="4">Loading registered users...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- EXISTING STAFF -->
+          <h3>Current Staff</h3>
+
+          <div class="student-table-container">
+            <table class="student-management-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody id="staffTableBody">
+                <tr>
+                  <td colspan="4">Loading staff accounts...</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 

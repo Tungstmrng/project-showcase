@@ -1,9 +1,26 @@
 let currentUser = null;
 let isAdminVerified = false;
+let currentRole = null;
 
 const studentSearch = document.getElementById("studentSearch");
 const studentLevelFilter = document.getElementById("studentLevelFilter");
 const studentTableBody = document.getElementById("studentTableBody");
+
+const staffUserSearch = document.getElementById("staffUserSearch");
+const staffManagementMessage = document.getElementById(
+  "staffManagementMessage",
+);
+
+const availableStaffTableBody = document.getElementById(
+  "availableStaffTableBody",
+);
+
+const staffTableBody = document.getElementById("staffTableBody");
+
+const refreshStaffButton = document.getElementById("refreshStaffButton");
+
+let allRegisteredUsers = [];
+let allStaffAccounts = [];
 const studentManagementMessage = document.getElementById(
   "studentManagementMessage",
 );
@@ -12,6 +29,14 @@ const refreshStudentsButton = document.getElementById("refreshStudentsButton");
 let allStudentAccounts = [];
 
 // Check whether the current user is an administrator
+function applyRolePermissions() {
+  if (currentRole !== "admin") {
+    document.querySelectorAll('[data-role="admin"]').forEach((element) => {
+      element.style.display = "none";
+    });
+  }
+}
+
 async function checkAdmin() {
   const {
     data: { user },
@@ -25,23 +50,26 @@ async function checkAdmin() {
 
   currentUser = user;
 
-  const { data: admin, error } = await supabaseClient
+  const { data: staff, error } = await supabaseClient
     .from("admin_users")
-    .select("user_id")
+    .select("user_id, role")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) {
     console.error(error);
-    message.textContent = "Unable to verify administrator access.";
+    message.textContent = "Unable to verify staff access.";
     return false;
   }
 
-  if (!admin) {
-    message.textContent = "Access denied. Admins only.";
+  if (!staff || !["admin", "teacher"].includes(staff.role)) {
+    message.textContent = "Access denied. Staff only.";
     requestList.innerHTML = "";
     return false;
   }
+
+  // Store the current user's role.
+  currentRole = staff.role;
 
   isAdminVerified = true;
   return true;
@@ -385,6 +413,7 @@ async function initializeDashboard() {
   console.log("Admin check:", isAdmin);
 
   if (isAdmin) {
+    applyRolePermissions();
     console.log("Loading dashboard stats...");
     await loadDashboardStats();
 
@@ -403,6 +432,10 @@ async function initializeDashboard() {
     await loadActivityLogs();
     await loadProjectsByCategoryChart();
     await loadStudentAccounts();
+    if (currentRole === "admin") {
+      await loadStaffAccounts();
+      await loadRegisteredUsers();
+    }
 
     console.log("Dashboard initialization completed.");
   }
@@ -1611,6 +1644,226 @@ async function loadStudentAccounts() {
   allStudentAccounts = students || [];
 
   displayStudentAccounts(allStudentAccounts);
+}
+
+async function loadStaffAccounts() {
+  if (!staffTableBody) return;
+
+  staffTableBody.innerHTML = `
+    <tr>
+      <td colspan="4">Loading staff accounts...</td>
+    </tr>
+  `;
+
+  staffManagementMessage.textContent = "";
+
+  const { data: staff, error } = await supabaseClient.rpc("get_staff_accounts");
+
+  if (error) {
+    console.error("Load staff accounts error:", error);
+
+    staffTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">Failed to load staff accounts.</td>
+      </tr>
+    `;
+
+    staffManagementMessage.textContent = error.message;
+    return;
+  }
+
+  allStaffAccounts = staff || [];
+
+  displayStaffAccounts(allStaffAccounts);
+}
+
+function displayStaffAccounts(staffAccounts) {
+  if (!staffTableBody) return;
+
+  staffTableBody.innerHTML = "";
+
+  if (staffAccounts.length === 0) {
+    staffTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">No staff accounts found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  staffAccounts.forEach((staff) => {
+    const row = document.createElement("tr");
+
+    const usernameCell = document.createElement("td");
+    usernameCell.textContent = staff.username || "N/A";
+
+    const fullNameCell = document.createElement("td");
+    fullNameCell.textContent = staff.full_name || "N/A";
+
+    const roleCell = document.createElement("td");
+    roleCell.textContent =
+      staff.role.charAt(0).toUpperCase() + staff.role.slice(1);
+
+    const actionCell = document.createElement("td");
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove Access";
+    removeButton.className = "delete-student-button";
+
+    removeButton.addEventListener("click", async () => {
+      const confirmed = confirm(
+        `Are you sure you want to remove staff access from ${staff.username || staff.full_name}?`,
+      );
+
+      if (!confirmed) return;
+
+      await removeStaffAccess(staff.user_id);
+    });
+
+    actionCell.appendChild(removeButton);
+
+    row.append(usernameCell, fullNameCell, roleCell, actionCell);
+
+    staffTableBody.appendChild(row);
+  });
+}
+
+async function removeStaffAccess(userId) {
+  staffManagementMessage.textContent = "Removing staff access...";
+
+  const { data, error } = await supabaseClient.rpc("remove_admin_access", {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    console.error("Remove staff access error:", error);
+    staffManagementMessage.textContent = error.message;
+    return;
+  }
+
+  staffManagementMessage.textContent =
+    data?.message || "Staff access removed successfully.";
+
+  await loadStaffAccounts();
+}
+
+async function loadRegisteredUsers() {
+  if (!availableStaffTableBody) return;
+
+  availableStaffTableBody.innerHTML = `
+    <tr>
+      <td colspan="4">Loading registered users...</td>
+    </tr>
+  `;
+
+  const { data: users, error } = await supabaseClient
+    .from("profiles")
+    .select("user_id, username, full_name")
+    .order("full_name", { ascending: true });
+
+  if (error) {
+    console.error("Load registered users error:", error);
+
+    availableStaffTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">Failed to load registered users.</td>
+      </tr>
+    `;
+
+    staffManagementMessage.textContent = error.message;
+    return;
+  }
+
+  allRegisteredUsers = users || [];
+
+  displayAvailableStaffUsers(allRegisteredUsers);
+}
+
+function displayAvailableStaffUsers(users) {
+  if (!availableStaffTableBody) return;
+
+  availableStaffTableBody.innerHTML = "";
+
+  const staffIds = allStaffAccounts.map((staff) => staff.user_id);
+
+  const availableUsers = users.filter(
+    (user) => !staffIds.includes(user.user_id),
+  );
+
+  if (availableUsers.length === 0) {
+    availableStaffTableBody.innerHTML = `
+      <tr>
+        <td colspan="4">No available users found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  availableUsers.forEach((user) => {
+    const row = document.createElement("tr");
+
+    const usernameCell = document.createElement("td");
+    usernameCell.textContent = user.username || "N/A";
+
+    const fullNameCell = document.createElement("td");
+    fullNameCell.textContent = user.full_name || "N/A";
+
+    const roleCell = document.createElement("td");
+    roleCell.textContent = "Student / Regular User";
+
+    const actionCell = document.createElement("td");
+
+    const promoteButton = document.createElement("button");
+    promoteButton.type = "button";
+    promoteButton.textContent = "Assign Teacher Role";
+    promoteButton.className = "edit-student-button";
+
+    promoteButton.addEventListener("click", async () => {
+      await promoteStaffUser(user.user_id, "teacher");
+    });
+
+    actionCell.appendChild(promoteButton);
+
+    row.append(usernameCell, fullNameCell, roleCell, actionCell);
+
+    availableStaffTableBody.appendChild(row);
+  });
+}
+
+async function promoteStaffUser(userId, role) {
+  if (currentRole !== "admin") {
+    staffManagementMessage.textContent = "Only admins can assign staff roles.";
+    return;
+  }
+
+  const confirmed = confirm(
+    `Are you sure you want to promote this user to ${role}?`,
+  );
+
+  if (!confirmed) return;
+
+  staffManagementMessage.textContent = "Updating staff role...";
+
+  const functionName =
+    role === "teacher" ? "promote_user_to_teacher" : "promote_user_to_admin";
+
+  const { data, error } = await supabaseClient.rpc(functionName, {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    console.error("Promote staff user error:", error);
+    staffManagementMessage.textContent = error.message;
+    return;
+  }
+
+  staffManagementMessage.textContent =
+    data?.message || `User successfully promoted to ${role}.`;
+
+  // Refresh both tables.
+  await loadStaffAccounts();
+  displayAvailableStaffUsers(allRegisteredUsers);
 }
 
 // Display student accounts

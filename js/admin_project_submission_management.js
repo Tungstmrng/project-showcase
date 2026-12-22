@@ -20,8 +20,61 @@ const refreshCompetitionsButton = document.getElementById(
 
 // ADMIN INFORMATION
 
+// STAFF INFORMATION
+
 let currentUser = null;
+let currentRole = null;
 let isAdminVerified = false;
+
+// ===============================
+// CHECK STAFF ACCESS
+// ===============================
+
+async function checkStaffAccess() {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    window.location.href = "login.html";
+    return false;
+  }
+
+  currentUser = user;
+
+  const { data: staff, error } = await supabaseClient
+    .from("admin_users")
+    .select("user_id, role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Staff verification error:", error);
+    competitionMessage.textContent = "Unable to verify staff access.";
+    return false;
+  }
+
+  if (!staff || !["admin", "teacher"].includes(staff.role)) {
+    competitionMessage.textContent = "Access denied. Staff only.";
+    competitionList.innerHTML = "";
+    return false;
+  }
+
+  currentRole = staff.role;
+  isAdminVerified = true;
+
+  return true;
+}
+
+function applyRolePermissions() {
+  if (currentRole !== "admin") {
+    // Hide the Create Submission Program section.
+    document.querySelectorAll('[data-role="admin"]').forEach((element) => {
+      element.style.display = "none";
+    });
+  }
+}
 
 // ==========================================
 // CHECK ADMIN AUTHORIZATION
@@ -214,7 +267,11 @@ function displayCompetitions(competitions) {
 
       // OPEN PERIOD BUTTON
 
-      if (month.status === "locked" && previousMonthClosed) {
+      if (
+        currentRole === "admin" &&
+        month.status === "locked" &&
+        previousMonthClosed
+      ) {
         const startButton = document.createElement("button");
 
         startButton.textContent = "Open Period";
@@ -235,7 +292,7 @@ function displayCompetitions(competitions) {
 
       // CLOSE PERIOD BUTTON
 
-      if (month.status === "active") {
+      if (currentRole === "admin" && month.status === "active") {
         const closeButton = document.createElement("button");
 
         closeButton.textContent = "Close Period";
@@ -430,7 +487,7 @@ async function manageCompetitionMonth(
 competitionForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  if (!isAdminVerified) return;
+  if (!isAdminVerified || currentRole !== "admin") return;
 
   const name = competitionName.value.trim();
   const duration = Number(competitionDuration.value);
@@ -493,11 +550,13 @@ refreshCompetitionsButton.addEventListener("click", async () => {
 // ==========================================
 
 async function initializeCompetitionManagement() {
-  const isAdmin = await checkCompetitionAdmin();
+  const hasAccess = await checkStaffAccess();
 
-  if (isAdmin) {
-    await loadCompetitions();
-  }
+  if (!hasAccess) return;
+
+  applyRolePermissions();
+
+  await loadCompetitions();
 }
 
 initializeCompetitionManagement();
