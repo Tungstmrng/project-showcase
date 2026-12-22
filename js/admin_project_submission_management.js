@@ -254,7 +254,41 @@ function displayCompetitions(competitions) {
         actions.appendChild(closeButton);
       }
 
-      monthItem.append(monthInfo, actions);
+      // PERIOD TOP 3 PROJECTS
+
+      const leaderboardSection = document.createElement("div");
+      leaderboardSection.className = "period-leaderboard";
+
+      const leaderboardButton = document.createElement("button");
+      leaderboardButton.className = "view-period-leaderboard-button";
+      leaderboardButton.textContent = "View Top 3";
+
+      const leaderboardContainer = document.createElement("div");
+      leaderboardContainer.className = "period-leaderboard-content";
+      leaderboardContainer.style.display = "none";
+
+      leaderboardButton.addEventListener("click", async () => {
+        const isHidden = leaderboardContainer.style.display === "none";
+
+        if (isHidden) {
+          leaderboardContainer.style.display = "block";
+          leaderboardButton.textContent = "Hide Top 3";
+
+          if (month.status === "locked") {
+            leaderboardContainer.textContent = "Period not started yet.";
+          } else {
+            await loadPeriodTopProjects(month.id, leaderboardContainer);
+          }
+        } else {
+          leaderboardContainer.style.display = "none";
+          leaderboardButton.textContent = "View Top 3";
+        }
+      });
+
+      leaderboardSection.append(leaderboardButton, leaderboardContainer);
+
+      monthItem.append(monthInfo, actions, leaderboardSection);
+
       monthsContainer.appendChild(monthItem);
     });
 
@@ -264,6 +298,85 @@ function displayCompetitions(competitions) {
 
     competitionList.appendChild(card);
   });
+}
+
+async function loadPeriodTopProjects(monthId, container) {
+  container.textContent = "Loading top projects...";
+
+  const { data: projects, error } = await supabaseClient
+    .from("projects")
+    .select(
+      `
+      id,
+      title,
+      author_name,
+      created_at,
+      project_likes (
+        id
+      )
+    `,
+    )
+    .eq("competition_month_id", monthId)
+    .eq("is_archived", false);
+
+  if (error) {
+    console.error("Period leaderboard error:", error);
+    container.textContent = "Failed to load top projects.";
+    return;
+  }
+
+  const rankedProjects = (projects || [])
+    .map((project) => ({
+      ...project,
+      totalLikes: project.project_likes?.length || 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.totalLikes - a.totalLikes ||
+        new Date(a.created_at) - new Date(b.created_at),
+    )
+    .slice(0, 3);
+
+  if (rankedProjects.length === 0) {
+    container.textContent = "No approved projects in this period yet.";
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.className = "period-top-projects-table";
+
+  const header = document.createElement("thead");
+  header.innerHTML = `
+    <tr>
+      <th>Rank</th>
+      <th>Student</th>
+      <th>Project</th>
+      <th>Likes</th>
+    </tr>
+  `;
+
+  const body = document.createElement("tbody");
+
+  rankedProjects.forEach((project, index) => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>#${index + 1}</td>
+      <td></td>
+      <td></td>
+      <td>${project.totalLikes}</td>
+    `;
+
+    row.children[1].textContent = project.author_name || "Unknown";
+    row.children[2].textContent = project.title || "Untitled Project";
+
+    body.appendChild(row);
+  });
+
+  table.append(header, body);
+
+  container.innerHTML = "";
+  container.appendChild(table);
 }
 
 // ==========================================

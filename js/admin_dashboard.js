@@ -1221,14 +1221,6 @@ async function loadRecentProjects() {
     card.appendChild(actions);
     container.appendChild(card);
   });
-
-  const viewAllLink = document.createElement("a");
-
-  viewAllLink.href = "#manageProjects";
-  viewAllLink.textContent = "View All Projects →";
-  viewAllLink.className = "admin-view-all-projects";
-
-  container.appendChild(viewAllLink);
 }
 
 // ==========================================

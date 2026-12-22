@@ -69,3 +69,82 @@
     flex-direction: column;
   }
 }
+
+/* Period Top 3 Leaderboard */
+
+.period-leaderboard {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f8f6fb;
+  border: 1px solid #e5dced;
+  border-radius: 10px;
+}
+
+.period-leaderboard h4 {
+  margin: 0 0 14px;
+  color: #7045a5;
+  font-size: 16px;
+}
+
+.period-leaderboard-content {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.period-top-projects-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.period-top-projects-table th,
+.period-top-projects-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee8f4;
+}
+
+.period-top-projects-table th {
+  background: #eee8f4;
+  color: #7045a5;
+  font-weight: 600;
+}
+
+.period-top-projects-table tr:last-child td {
+  border-bottom: none;
+}
+
+.period-top-projects-table td:last-child,
+.period-top-projects-table th:last-child {
+  text-align: center;
+  font-weight: 600;
+}
+
+.period-leaderboard-content > p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.view-period-leaderboard-button {
+  padding: 9px 18px;
+  background: #7045a5;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.view-period-leaderboard-button:hover {
+  background: #593586;
+}
+
+.view-period-leaderboard-button:focus-visible {
+  outline: 2px solid #7045a5;
+  outline-offset: 3px;
+}
