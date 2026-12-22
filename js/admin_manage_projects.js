@@ -85,7 +85,11 @@ async function logAdminActivity(action, details) {
 // ==========================================
 
 async function loadAdminProjects() {
+  console.log("1. Loading admin projects started.");
+
   adminProjectList.textContent = "Loading projects...";
+
+  console.log("2. Sending projects query to Supabase.");
 
   const { data: projects, error } = await supabaseClient
     .from("projects")
@@ -102,14 +106,23 @@ async function loadAdminProjects() {
     )
     .order("created_at", { ascending: false });
 
+  console.log("3. Supabase query finished.");
+
   if (error) {
     console.error("Load admin projects error:", error);
     adminProjectList.textContent = "Failed to load projects: " + error.message;
     return;
   }
 
+  console.log("4. Projects retrieved:", projects);
+
   allAdminProjects = projects || [];
+
+  console.log("5. Displaying projects...");
+
   displayAdminProjects(allAdminProjects);
+
+  console.log("6. Project display completed.");
 }
 
 // ==========================================

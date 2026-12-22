@@ -2,42 +2,37 @@
    MANAGE PROJECTS PAGE
 ========================================== */
 
-.admin-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.admin-main .admin-content {
+.manage-projects-page .admin-content {
   width: 100%;
   max-width: none;
   padding: 32px;
 }
 
-.admin-main .admin-header {
+.manage-projects-page .admin-header {
   margin-bottom: 28px;
 }
 
-.admin-main .admin-section {
+.manage-projects-page .admin-section {
   width: 100%;
   padding: 28px;
 }
 
 /* Project filters */
-.admin-main .project-filter-container {
+.manage-projects-page .project-filter-container {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
   margin: 24px 0;
 }
 
-.admin-main .project-filter-container input,
-.admin-main .project-filter-container select {
+.manage-projects-page .project-filter-container input,
+.manage-projects-page .project-filter-container select {
   flex: 1;
   min-width: 180px;
 }
 
 /* Bulk toolbar */
-.admin-main .bulk-project-toolbar {
+.manage-projects-page .bulk-project-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -46,30 +41,30 @@
 }
 
 /* Project list */
-.admin-main #adminProjectList {
+.manage-projects-page #adminProjectList {
   width: 100%;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .admin-main .admin-content {
+  .manage-projects-page .admin-content {
     padding: 18px;
   }
 
-  .admin-main .admin-section {
+  .manage-projects-page .admin-section {
     padding: 18px;
   }
 
-  .admin-main .project-filter-container {
+  .manage-projects-page .project-filter-container {
     flex-direction: column;
   }
 
-  .admin-main .project-filter-container input,
-  .admin-main .project-filter-container select {
+  .manage-projects-page .project-filter-container input,
+  .manage-projects-page .project-filter-container select {
     width: 100%;
   }
 
-  .admin-main .bulk-project-toolbar {
+  .manage-projects-page .bulk-project-toolbar {
     align-items: flex-start;
     flex-direction: column;
   }

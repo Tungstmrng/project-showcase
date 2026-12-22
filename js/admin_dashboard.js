@@ -379,19 +379,32 @@ async function reviewStudentSubmission(submissionId, decision) {
 
 // Initialize dashboard
 async function initializeDashboard() {
+  console.log("Dashboard initialization started.");
+
   const isAdmin = await checkAdmin();
+  console.log("Admin check:", isAdmin);
 
   if (isAdmin) {
+    console.log("Loading dashboard stats...");
     await loadDashboardStats();
+
+    console.log("Loading recent admin projects...");
     await loadRecentAdminProjects();
+
+    console.log("Loading current top projects...");
     await loadCurrentTopProjects();
+
+    console.log("Loading recent projects...");
     await loadRecentProjects();
+
     await loadRecentStudentSubmissions();
     await loadRecentCompetitions();
     await loadRecentAccessRequests();
     await loadActivityLogs();
     await loadProjectsByCategoryChart();
     await loadStudentAccounts();
+
+    console.log("Dashboard initialization completed.");
   }
 }
 
@@ -1974,7 +1987,7 @@ async function loadRecentAccessRequests() {
 }
 
 async function loadRecentAdminProjects() {
-  const container = document.getElementById("recentProjectList");
+  const container = document.getElementById("dashboardProjectList");
 
   if (!container) return;
 
@@ -1992,7 +2005,7 @@ async function loadRecentAdminProjects() {
     `,
     )
     .order("created_at", { ascending: false })
-    .limit(4);
+    .limit(3);
 
   if (error) {
     console.error("Recent projects error:", error);
