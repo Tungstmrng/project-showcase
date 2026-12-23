@@ -45,17 +45,13 @@
             <i data-lucide="file-clock"></i>
             <span>Student Submissions</span>
           </a>
-          <a href="#accessRequests" class="sidebar-link">
-            <i data-lucide="user-round-check"></i>
-            <span>Access Requests</span>
-          </a>
 
           <a href="#competitionManagement" class="sidebar-link">
             <i data-lucide="calendar-days"></i>
             <span>Project Submission Management</span>
           </a>
 
-          <a href="#insertProject" class="sidebar-link">
+          <a href="#insertProject" class="sidebar-link" data-role="admin">
             <i data-lucide="upload"></i>
             <span>Insert Project</span>
           </a>
@@ -80,15 +76,21 @@
             <span>Top Projects</span>
           </a>
 
-          <p class="sidebar-label">ACTIVITY</p>
-          <a href="#teacherRequests" class="sidebar-link" data-role="admin">
+          <p class="sidebar-label" data-role="admin">ADMINISTRATION</p>
+
+          <a href="#accessRequests" class="sidebar-link" data-role="admin">
             <i data-lucide="user-round-check"></i>
-            <span>Teacher Requests</span>
+            <span>Access Requests</span>
           </a>
 
-          <a href="#teacherRequests" class="sidebar-link" data-role="admin">
-            <i data-lucide="user-round-check"></i>
-            <span>Teacher Requests</span>
+          <a href="#staffManagement" class="sidebar-link" data-role="admin">
+            <i data-lucide="shield-check"></i>
+            <span>Manage Staff Roles</span>
+          </a>
+
+          <a href="#adminActivity" class="sidebar-link" data-role="admin">
+            <i data-lucide="activity"></i>
+            <span>Activity Log</span>
           </a>
         </nav>
 
@@ -280,7 +282,7 @@
         </section>
 
         <!-- ACCESS REQUESTS -->
-        <section class="admin-section" id="accessRequests">
+        <section class="admin-section" id="accessRequests" data-role="admin">
           <div class="request-header">
             <div>
               <h2>Access Requests</h2>
@@ -316,7 +318,7 @@
         </section>
 
         <!-- INSERT PROJECT -->
-        <section class="admin-section" id="insertProject">
+        <section class="admin-section" id="insertProject" data-role="admin">
           <h2>Insert Project</h2>
           <p>Add a new project directly to the Creations website.</p>
 
@@ -401,6 +403,8 @@
               <h2>Create Student Account</h2>
               <p>
                 Create an account for a student and assign their learning level.
+                Email address is optional. A login email will be generated
+                automatically if left empty.
               </p>
             </div>
           </div>
@@ -491,30 +495,14 @@
         <section class="admin-section" id="manageStudents">
           <div class="request-header">
             <div>
-              <h2>Student Account Management</h2>
-              <p>View, search, and manage registered student accounts.</p>
+              <h2>Recent Student Accounts</h2>
+              <p>View the five most recently registered student accounts.</p>
             </div>
 
-            <button type="button" id="refreshStudentsButton">Refresh</button>
+            <a href="admin_student_accounts.html" class="view-all-button">
+              View All Student Accounts
+            </a>
           </div>
-
-          <div class="student-management-filters">
-            <input
-              type="text"
-              id="studentSearch"
-              placeholder="Search by username or full name..."
-            />
-
-            <select id="studentLevelFilter">
-              <option value="">All Student Levels</option>
-              <option value="SD Beginner">SD Beginner</option>
-              <option value="SD Advanced">SD Advanced</option>
-              <option value="SMP">SMP</option>
-              <option value="SMA">SMA</option>
-            </select>
-          </div>
-
-          <p id="studentManagementMessage"></p>
 
           <div class="student-table-container">
             <table class="student-management-table">
@@ -523,79 +511,15 @@
                   <th>Username</th>
                   <th>Full Name</th>
                   <th>Student Level</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
 
-              <tbody id="studentTableBody">
+              <tbody id="recentStudentTableBody">
                 <tr>
-                  <td colspan="4">Loading student accounts...</td>
+                  <td colspan="3">Loading student accounts...</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-
-          <!-- EDIT STUDENT MODAL -->
-          <div id="editStudentModal" class="student-modal">
-            <div class="student-modal-content">
-              <div class="student-modal-header">
-                <h2>Edit Student</h2>
-                <button
-                  type="button"
-                  id="closeEditStudentModal"
-                  class="student-modal-close"
-                >
-                  &times;
-                </button>
-              </div>
-
-              <form id="editStudentForm">
-                <input type="hidden" id="editStudentUserId" />
-
-                <div class="student-account-field">
-                  <label for="editStudentUsername">Username</label>
-                  <input
-                    type="text"
-                    id="editStudentUsername"
-                    required
-                    minlength="3"
-                    maxlength="20"
-                  />
-                </div>
-
-                <div class="student-account-field">
-                  <label for="editStudentFullName">Full Name</label>
-                  <input
-                    type="text"
-                    id="editStudentFullName"
-                    required
-                    minlength="2"
-                    maxlength="100"
-                  />
-                </div>
-
-                <div class="student-account-field">
-                  <label for="editStudentLevel">Student Level</label>
-                  <select id="editStudentLevel" required>
-                    <option value="">Select student level</option>
-                    <option value="SD Beginner">SD Beginner</option>
-                    <option value="SD Advanced">SD Advanced</option>
-                    <option value="SMP">SMP</option>
-                    <option value="SMA">SMA</option>
-                  </select>
-                </div>
-
-                <div class="student-modal-actions">
-                  <button type="button" id="cancelEditStudent">Cancel</button>
-
-                  <button type="submit" id="saveEditStudentButton">
-                    Save Changes
-                  </button>
-                </div>
-
-                <p id="editStudentMessage"></p>
-              </form>
-            </div>
           </div>
         </section>
 
@@ -677,7 +601,7 @@
         </section>
 
         <!-- ACTIVITY LOG -->
-        <section class="admin-section" id="adminActivity">
+        <section class="admin-section" id="adminActivity" data-role="admin">
           <h2>Admin Activity Log</h2>
           <p>Track recent actions performed by administrators.</p>
 

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Student Account Management | Creations</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+  </head>
+
+  <body data-base-path="../">
+    <div id="siteNavbar"></div>
+
+    <main class="student-accounts-page">
+      <div class="student-accounts-header">
+        <a href="admin_dashboard.html" class="back-dashboard-link">
+          &larr; Back to Admin Dashboard
+        </a>
+
+        <h1>Student Account Management</h1>
+        <p>Create, view, and manage student accounts in Creations.</p>
+      </div>
+
+      <section class="admin-section" id="createStudentAccount">
+        <div class="request-header">
+          <div>
+            <h2>Create Student Account</h2>
+            <p>
+              Create an account for a student and assign their learning level.
+            </p>
+          </div>
+
+          <button type="button" id="toggleCreateStudentForm">Hide Form</button>
+        </div>
+
+        <div class="student-account-container">
+          <form id="createStudentForm">
+            <div class="student-account-form-grid">
+              <div class="student-account-field">
+                <label for="studentUsername">Username</label>
+                <input
+                  type="text"
+                  id="studentUsername"
+                  placeholder="Enter student username"
+                  required
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="studentFullName">Full Name</label>
+                <input
+                  type="text"
+                  id="studentFullName"
+                  placeholder="Enter student's full name"
+                  required
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="studentEmail">Email Address</label>
+                <input
+                  type="email"
+                  id="studentEmail"
+                  placeholder="Enter student's email address (optional)"
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="studentPassword">Password</label>
+                <input
+                  type="password"
+                  id="studentPassword"
+                  placeholder="Enter temporary password"
+                  required
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="studentLevel">Student Level</label>
+                <select id="studentLevel" required>
+                  <option value="">Select student level</option>
+                  <option value="SD Beginner">SD Beginner</option>
+                  <option value="SD Advanced">SD Advanced</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMA">SMA</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="student-account-form-actions">
+              <button type="submit" id="createStudentButton">
+                Create Student Account
+              </button>
+              <p id="createStudentMessage"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="admin-section" id="manageStudents">
+        <div class="request-header">
+          <div>
+            <h2>Registered Students</h2>
+            <p>View, search, and manage registered student accounts.</p>
+          </div>
+
+          <button type="button" id="refreshStudentsButton">Refresh</button>
+        </div>
+
+        <div class="student-management-filters">
+          <input
+            type="text"
+            id="studentSearch"
+            placeholder="Search by username or full name..."
+          />
+
+          <select id="studentLevelFilter">
+            <option value="">All Student Levels</option>
+            <option value="SD Beginner">SD Beginner</option>
+            <option value="SD Advanced">SD Advanced</option>
+            <option value="SMP">SMP</option>
+            <option value="SMA">SMA</option>
+          </select>
+        </div>
+
+        <div class="student-count-info">
+          <p id="studentCountInfo">Showing 0 students</p>
+        </div>
+
+        <p id="studentManagementMessage"></p>
+
+        <div class="student-table-container">
+          <table class="student-management-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Student Level</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="studentTableBody">
+              <tr>
+                <td colspan="4">Loading student accounts...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="student-pagination">
+          <button type="button" id="previousStudentPage" disabled>
+            Previous
+          </button>
+
+          <span id="studentPageInfo">Page 1 of 1</span>
+
+          <button type="button" id="nextStudentPage" disabled>Next</button>
+        </div>
+
+        <div id="editStudentModal" class="student-modal">
+          <div class="student-modal-content">
+            <div class="student-modal-header">
+              <h2>Edit Student</h2>
+              <button
+                type="button"
+                id="closeEditStudentModal"
+                class="student-modal-close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form id="editStudentForm">
+              <input type="hidden" id="editStudentUserId" />
+
+              <div class="student-account-field">
+                <label for="editStudentUsername">Username</label>
+                <input
+                  type="text"
+                  id="editStudentUsername"
+                  required
+                  minlength="3"
+                  maxlength="20"
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="editStudentFullName">Full Name</label>
+                <input
+                  type="text"
+                  id="editStudentFullName"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="student-account-field">
+                <label for="editStudentLevel">Student Level</label>
+                <select id="editStudentLevel" required>
+                  <option value="">Select student level</option>
+                  <option value="SD Beginner">SD Beginner</option>
+                  <option value="SD Advanced">SD Advanced</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SMA">SMA</option>
+                </select>
+              </div>
+
+              <div class="student-modal-actions">
+                <button type="button" id="cancelEditStudent">Cancel</button>
+                <button type="submit" id="saveEditStudentButton">
+                  Save Changes
+                </button>
+              </div>
+
+              <p id="editStudentMessage"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/admin_student_accounts.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="../css/admin_dashboard.css" />
+  </body>
+</html>

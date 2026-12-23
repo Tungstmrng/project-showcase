@@ -2,10 +2,6 @@ let currentUser = null;
 let isAdminVerified = false;
 let currentRole = null;
 
-const studentSearch = document.getElementById("studentSearch");
-const studentLevelFilter = document.getElementById("studentLevelFilter");
-const studentTableBody = document.getElementById("studentTableBody");
-
 const staffUserSearch = document.getElementById("staffUserSearch");
 const staffManagementMessage = document.getElementById(
   "staffManagementMessage",
@@ -21,12 +17,10 @@ const refreshStaffButton = document.getElementById("refreshStaffButton");
 
 let allRegisteredUsers = [];
 let allStaffAccounts = [];
-const studentManagementMessage = document.getElementById(
-  "studentManagementMessage",
-);
-const refreshStudentsButton = document.getElementById("refreshStudentsButton");
 
-let allStudentAccounts = [];
+const recentStudentTableBody = document.getElementById(
+  "recentStudentTableBody",
+);
 
 // Check whether the current user is an administrator
 function applyRolePermissions() {
@@ -162,7 +156,7 @@ async function loadProjectsByCategoryChart() {
     .getElementById("projectsByCategoryChart")
     .getContext("2d");
 
-  if (window.categoryChartInstance instanceof Chart) {
+  if (window.projectsByCategoryChart instanceof Chart) {
     window.projectsByCategoryChart.destroy();
   }
 
@@ -414,30 +408,20 @@ async function initializeDashboard() {
 
   if (isAdmin) {
     applyRolePermissions();
-    console.log("Loading dashboard stats...");
     await loadDashboardStats();
-
-    console.log("Loading recent admin projects...");
     await loadRecentAdminProjects();
-
-    console.log("Loading current top projects...");
     await loadCurrentTopProjects();
-
-    console.log("Loading recent projects...");
     await loadRecentProjects();
-
     await loadRecentStudentSubmissions();
     await loadRecentCompetitions();
     await loadRecentAccessRequests();
     await loadActivityLogs();
     await loadProjectsByCategoryChart();
-    await loadStudentAccounts();
+    await loadRecentStudentAccounts();
     if (currentRole === "admin") {
       await loadStaffAccounts();
       await loadRegisteredUsers();
     }
-
-    console.log("Dashboard initialization completed.");
   }
 }
 
@@ -452,8 +436,8 @@ if (adminProjectForm) {
     event.preventDefault();
 
     // Make sure administrator verification has completed
-    if (!currentUser || !isAdminVerified) {
-      adminUploadMessage.textContent = "Admin access has not been verified.";
+    if (!currentUser || !isAdminVerified || currentRole !== "admin") {
+      adminUploadMessage.textContent = "Only Admins can upload projects.";
       return;
     }
 
@@ -529,7 +513,7 @@ if (adminProjectForm) {
       const safeFileName = image.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
       // Store image inside the administrator's own folder
-      const filePath = `${currentUser.id}/${Date.now()}-${safeFileName}`;
+      const filePath = `admin-projects/${currentUser.id}/${Date.now()}-${safeFileName}`;
 
       // Upload image to Supabase Storage
       const { error: uploadError } = await supabaseClient.storage
@@ -906,22 +890,26 @@ function displayAdminProjects(projects) {
         : "Status: Regular Project";
     }
 
-    const featureButton = document.createElement("button");
+    let featureButton = null;
 
-    if (project.is_top) {
-      featureButton.textContent = "Remove from Top Projects";
-      featureButton.className = "unfeature-button";
-    } else {
-      featureButton.textContent = "Feature Project";
-      featureButton.className = "feature-button";
+    // Only Admins can manage Top Projects.
+    if (currentRole === "admin") {
+      featureButton = document.createElement("button");
+
+      if (project.is_top) {
+        featureButton.textContent = "Remove from Top Projects";
+        featureButton.className = "unfeature-button";
+      } else {
+        featureButton.textContent = "Feature Project";
+        featureButton.className = "feature-button";
+      }
+
+      featureButton.disabled = project.is_archived;
+
+      featureButton.addEventListener("click", () => {
+        updateTopProject(project, featureButton);
+      });
     }
-
-    featureButton.disabled = project.is_archived;
-
-    featureButton.addEventListener("click", () => {
-      updateTopProject(project, featureButton);
-    });
-
     const archiveButton = document.createElement("button");
 
     if (project.is_archived) {
@@ -938,15 +926,13 @@ function displayAdminProjects(projects) {
       toggleProjectArchive(project, archiveButton);
     });
 
-    card.append(
-      selectionCheckbox,
-      title,
-      author,
-      category,
-      status,
-      featureButton,
-      archiveButton,
-    );
+    card.append(selectionCheckbox, title, author, category, status);
+
+    if (featureButton) {
+      card.appendChild(featureButton);
+    }
+
+    card.appendChild(archiveButton);
 
     adminProjectList.appendChild(card);
   });
@@ -978,6 +964,10 @@ function displayAdminProjects(projects) {
 }
 
 async function toggleProjectArchive(project, button) {
+  if (!isAdminVerified || !["admin", "teacher"].includes(currentRole)) {
+    alert("You do not have permission to archive or restore projects.");
+    return;
+  }
   const newArchiveStatus = !project.is_archived;
   const action = newArchiveStatus ? "archive" : "restore";
 
@@ -1032,6 +1022,10 @@ async function toggleProjectArchive(project, button) {
 }
 
 async function bulkUpdateProjectArchive(archiveStatus) {
+  if (!isAdminVerified || !["admin", "teacher"].includes(currentRole)) {
+    alert("You do not have permission to archive or restore projects.");
+    return;
+  }
   const selectedProjects = allAdminProjects.filter(
     (project) =>
       selectedProjectIds.has(project.id) &&
@@ -1098,6 +1092,10 @@ async function bulkUpdateProjectArchive(archiveStatus) {
 
 // Update Top Project status
 async function updateTopProject(project, button) {
+  if (!isAdminVerified || currentRole !== "admin") {
+    alert("Only Admins can manage Top Projects.");
+    return;
+  }
   const newStatus = !project.is_top;
 
   const action = newStatus ? "feature" : "remove from Top Projects";
@@ -1461,97 +1459,6 @@ async function loadActivityLogs() {
   container.appendChild(viewAllLink);
 }
 
-const createStudentForm = document.getElementById("createStudentForm");
-const createStudentMessage = document.getElementById("createStudentMessage");
-const createStudentButton = document.getElementById("createStudentButton");
-
-if (createStudentForm) {
-  createStudentForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!currentUser || !isAdminVerified) {
-      createStudentMessage.textContent = "Admin access has not been verified.";
-      return;
-    }
-
-    const username = document.getElementById("studentUsername").value.trim();
-
-    const fullName = document.getElementById("studentFullName").value.trim();
-
-    const email = document
-      .getElementById("studentEmail")
-      .value.trim()
-      .toLowerCase();
-
-    const password = document.getElementById("studentPassword").value;
-
-    const level = document.getElementById("studentLevel").value;
-
-    if (!username || !fullName || !password || !level) {
-      createStudentMessage.textContent = "Please complete all required fields.";
-      return;
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      createStudentMessage.textContent = "Please enter a valid email address.";
-      return;
-    }
-
-    createStudentButton.disabled = true;
-    createStudentMessage.textContent = "Creating student account...";
-
-    try {
-      const { data, error } = await supabaseClient.functions.invoke(
-        "create-student-account",
-        {
-          body: {
-            username,
-            fullName,
-            email,
-            password,
-            level,
-          },
-        },
-      );
-      console.log("Student account response:", data);
-
-      if (error) {
-        throw error;
-      }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      createStudentMessage.textContent = `Student account created successfully! Username: ${data.username}`;
-
-      createStudentForm.reset();
-    } catch (error) {
-      console.error("Create student account error:", error);
-
-      let errorMessage = "Failed to create student account.";
-
-      try {
-        if (error.context) {
-          const responseData = await error.context.json();
-
-          console.error("Edge Function error details:", responseData);
-
-          errorMessage = responseData.error || errorMessage;
-        } else {
-          errorMessage = error.message || errorMessage;
-        }
-      } catch (parseError) {
-        console.error("Could not read error response:", parseError);
-      }
-
-      createStudentMessage.textContent = errorMessage;
-    } finally {
-      createStudentButton.disabled = false;
-    }
-  });
-}
-
 async function loadRecentCompetitions() {
   const container = document.getElementById("dashboardCompetitionList");
 
@@ -1612,41 +1519,17 @@ async function loadRecentCompetitions() {
   });
 }
 
-async function loadStudentAccounts() {
-  if (!studentTableBody) return;
-
-  studentTableBody.innerHTML = `
-    <tr>
-      <td colspan="4">Loading student accounts...</td>
-    </tr>
-  `;
-
-  studentManagementMessage.textContent = "";
-
-  const { data: students, error } = await supabaseClient
-    .from("profiles")
-    .select("user_id, username, full_name, level")
-    .order("full_name", { ascending: true });
-
-  if (error) {
-    console.error("Load student accounts error:", error);
-
-    studentTableBody.innerHTML = `
+async function loadStaffAccounts() {
+  if (!isAdminVerified || currentRole !== "admin") {
+    if (staffTableBody) {
+      staffTableBody.innerHTML = `
       <tr>
-        <td colspan="4">Failed to load student accounts.</td>
+        <td colspan="4">Access denied. Admin only.</td>
       </tr>
     `;
-
-    studentManagementMessage.textContent = error.message;
+    }
     return;
   }
-
-  allStudentAccounts = students || [];
-
-  displayStudentAccounts(allStudentAccounts);
-}
-
-async function loadStaffAccounts() {
   if (!staffTableBody) return;
 
   staffTableBody.innerHTML = `
@@ -1730,6 +1613,17 @@ function displayStaffAccounts(staffAccounts) {
 }
 
 async function removeStaffAccess(userId) {
+  if (!isAdminVerified || currentRole !== "admin") {
+    staffManagementMessage.textContent = "Only admins can remove staff access.";
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to remove this user's staff access?",
+  );
+
+  if (!confirmed) return;
+
   staffManagementMessage.textContent = "Removing staff access...";
 
   const { data, error } = await supabaseClient.rpc("remove_admin_access", {
@@ -1749,6 +1643,17 @@ async function removeStaffAccess(userId) {
 }
 
 async function loadRegisteredUsers() {
+  if (!isAdminVerified || currentRole !== "admin") {
+    if (availableStaffTableBody) {
+      availableStaffTableBody.innerHTML = `
+        <tr>
+          <td colspan="4">Access denied. Admin only.</td>
+        </tr>
+      `;
+    }
+    return;
+  }
+
   if (!availableStaffTableBody) return;
 
   availableStaffTableBody.innerHTML = `
@@ -1832,7 +1737,7 @@ function displayAvailableStaffUsers(users) {
 }
 
 async function promoteStaffUser(userId, role) {
-  if (currentRole !== "admin") {
+  if (!isAdminVerified || currentRole !== "admin") {
     staffManagementMessage.textContent = "Only admins can assign staff roles.";
     return;
   }
@@ -1865,316 +1770,6 @@ async function promoteStaffUser(userId, role) {
   await loadStaffAccounts();
   displayAvailableStaffUsers(allRegisteredUsers);
 }
-
-// Display student accounts
-function displayStudentAccounts(students) {
-  studentTableBody.innerHTML = "";
-
-  if (!students || students.length === 0) {
-    studentTableBody.innerHTML = `
-      <tr>
-        <td colspan="4">No student accounts found.</td>
-      </tr>
-    `;
-    return;
-  }
-
-  students.forEach((student) => {
-    const row = document.createElement("tr");
-
-    const username = document.createElement("td");
-    username.textContent = student.username || "-";
-
-    const fullName = document.createElement("td");
-    fullName.textContent = student.full_name || "-";
-
-    const level = document.createElement("td");
-    level.textContent = student.level || "-";
-
-    // Action buttons
-    const actions = document.createElement("td");
-    actions.className = "student-table-actions";
-
-    // Edit button
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Edit";
-    editButton.className = "edit-student-button";
-
-    editButton.addEventListener("click", () => {
-      openEditStudentModal(student);
-    });
-
-    // Delete button
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
-    deleteButton.className = "delete-student-button";
-
-    deleteButton.addEventListener("click", () => {
-      deleteStudentAccount(student, deleteButton);
-    });
-
-    actions.append(editButton, deleteButton);
-
-    row.append(username, fullName, level, actions);
-
-    studentTableBody.appendChild(row);
-  });
-}
-
-async function deleteStudentAccount(student, deleteButton) {
-  if (!currentUser || !isAdminVerified) {
-    alert("Admin access has not been verified.");
-    return;
-  }
-
-  const confirmed = confirm(
-    `Are you sure you want to delete this student account?\n\n` +
-      `Username: ${student.username}\n` +
-      `Full Name: ${student.full_name}\n` +
-      `Level: ${student.level}\n\n` +
-      `The student will no longer be able to log in.\n` +
-      `Their projects and submission history will be preserved.\n\n` +
-      `This action cannot be undone.`,
-  );
-
-  if (!confirmed) return;
-
-  deleteButton.disabled = true;
-  deleteButton.textContent = "Deleting...";
-
-  try {
-    const { data, error } = await supabaseClient.functions.invoke(
-      "delete-student-account",
-      {
-        body: {
-          userId: student.user_id,
-        },
-      },
-    );
-
-    if (error) {
-      let errorMessage = "Failed to delete student account.";
-
-      try {
-        if (error.context) {
-          const responseData = await error.context.json();
-          errorMessage = responseData.error || errorMessage;
-        } else {
-          errorMessage = error.message || errorMessage;
-        }
-      } catch (parseError) {
-        console.error("Could not read deletion response:", parseError);
-      }
-
-      throw new Error(errorMessage);
-    }
-
-    if (data?.error) {
-      throw new Error(data.error);
-    }
-
-    // Record admin activity
-    await logAdminActivity(
-      "student_account_deleted",
-      `Deleted student account: ${student.username} (${student.full_name}).`,
-    );
-
-    alert("Student account deleted successfully.");
-
-    // Refresh student table and activity logs
-    await loadStudentAccounts();
-    await loadActivityLogs();
-  } catch (error) {
-    console.error("Delete student account error:", error);
-
-    alert(error.message || "Failed to delete student account.");
-
-    deleteButton.disabled = false;
-    deleteButton.textContent = "Delete";
-  }
-}
-
-// Filter student accounts
-function filterStudentAccounts() {
-  const searchValue = studentSearch.value.trim().toLowerCase();
-  const selectedLevel = studentLevelFilter.value;
-
-  const filteredStudents = allStudentAccounts.filter((student) => {
-    const matchesSearch =
-      (student.username || "").toLowerCase().includes(searchValue) ||
-      (student.full_name || "").toLowerCase().includes(searchValue);
-
-    const matchesLevel = !selectedLevel || student.level === selectedLevel;
-
-    return matchesSearch && matchesLevel;
-  });
-
-  displayStudentAccounts(filteredStudents);
-}
-// Student account event listeners
-if (studentSearch) {
-  studentSearch.addEventListener("input", filterStudentAccounts);
-}
-
-if (studentLevelFilter) {
-  studentLevelFilter.addEventListener("change", filterStudentAccounts);
-}
-
-if (refreshStudentsButton) {
-  refreshStudentsButton.addEventListener("click", loadStudentAccounts);
-}
-
-// ==========================================
-// EDIT STUDENT ACCOUNT
-// ==========================================
-
-const editStudentModal = document.getElementById("editStudentModal");
-const editStudentForm = document.getElementById("editStudentForm");
-
-const editStudentUserId = document.getElementById("editStudentUserId");
-const editStudentUsername = document.getElementById("editStudentUsername");
-const editStudentFullName = document.getElementById("editStudentFullName");
-const editStudentLevel = document.getElementById("editStudentLevel");
-
-const editStudentMessage = document.getElementById("editStudentMessage");
-const saveEditStudentButton = document.getElementById("saveEditStudentButton");
-
-const closeEditStudentModalButton = document.getElementById(
-  "closeEditStudentModal",
-);
-
-const cancelEditStudentButton = document.getElementById("cancelEditStudent");
-
-// Open modal and populate student information
-function openEditStudentModal(student) {
-  editStudentUserId.value = student.user_id;
-  editStudentUsername.value = student.username || "";
-  editStudentFullName.value = student.full_name || "";
-  editStudentLevel.value = student.level || "";
-
-  editStudentMessage.textContent = "";
-
-  saveEditStudentButton.disabled = false;
-  saveEditStudentButton.textContent = "Save Changes";
-
-  editStudentModal.classList.add("active");
-}
-
-// Close modal
-function closeEditStudentModal() {
-  editStudentModal.classList.remove("active");
-  editStudentForm.reset();
-  editStudentMessage.textContent = "";
-}
-
-closeEditStudentModalButton.addEventListener("click", closeEditStudentModal);
-
-cancelEditStudentButton.addEventListener("click", closeEditStudentModal);
-
-// Close modal when clicking outside
-editStudentModal.addEventListener("click", (event) => {
-  if (event.target === editStudentModal) {
-    closeEditStudentModal();
-  }
-});
-
-// Save student information
-editStudentForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  if (!currentUser || !isAdminVerified) {
-    editStudentMessage.textContent = "Admin access has not been verified.";
-    return;
-  }
-
-  const userId = editStudentUserId.value;
-  const username = editStudentUsername.value.trim().toLowerCase();
-  const fullName = editStudentFullName.value.trim();
-  const level = editStudentLevel.value;
-
-  // Validate required fields
-  if (!userId || !username || !fullName || !level) {
-    editStudentMessage.textContent = "Please complete all required fields.";
-    return;
-  }
-
-  // Validate username
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-    editStudentMessage.textContent =
-      "Username must be 3–20 characters using letters, numbers, or underscores.";
-    return;
-  }
-
-  saveEditStudentButton.disabled = true;
-  saveEditStudentButton.textContent = "Saving...";
-  editStudentMessage.textContent = "Updating student information...";
-
-  try {
-    const { data, error } = await supabaseClient.functions.invoke(
-      "update-student-account",
-      {
-        body: {
-          userId,
-          username,
-          fullName,
-          level,
-        },
-      },
-    );
-
-    if (error) {
-      let errorMessage = "Failed to update student account.";
-
-      try {
-        if (error.context) {
-          const responseData = await error.context.json();
-          errorMessage = responseData.error || errorMessage;
-        } else {
-          errorMessage = error.message || errorMessage;
-        }
-      } catch (parseError) {
-        console.error("Could not read update response:", parseError);
-      }
-
-      throw new Error(errorMessage);
-    }
-
-    if (data?.error) {
-      throw new Error(data.error);
-    }
-
-    // Record admin activity
-    await logAdminActivity(
-      "student_account_updated",
-      `Updated student account: ${username} (${fullName}).`,
-    );
-
-    editStudentMessage.style.color = "#238636";
-    editStudentMessage.textContent =
-      "Student information updated successfully!";
-
-    // Refresh student table
-    await loadStudentAccounts();
-
-    // Close modal after successful update
-    setTimeout(() => {
-      closeEditStudentModal();
-    }, 800);
-
-    await loadActivityLogs();
-  } catch (error) {
-    console.error("Update student account error:", error);
-
-    editStudentMessage.style.color = "#dc3545";
-    editStudentMessage.textContent =
-      error.message || "Failed to update student account.";
-  } finally {
-    saveEditStudentButton.disabled = false;
-    saveEditStudentButton.textContent = "Save Changes";
-  }
-});
 
 async function loadRecentAccessRequests() {
   const container = document.getElementById("dashboardAccessRequestList");
@@ -2228,6 +1823,58 @@ async function loadRecentAccessRequests() {
 
     card.append(email, reason, status, date);
     container.appendChild(card);
+  });
+}
+
+async function loadRecentStudentAccounts() {
+  if (!recentStudentTableBody) return;
+
+  recentStudentTableBody.innerHTML = `
+    <tr>
+      <td colspan="3">Loading student accounts...</td>
+    </tr>
+  `;
+
+  const { data: students, error } = await supabaseClient.rpc(
+    "get_recent_student_accounts",
+  );
+
+  if (error) {
+    console.error("Load recent student accounts error:", error);
+
+    recentStudentTableBody.innerHTML = `
+      <tr>
+        <td colspan="3">Failed to load student accounts.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  if (!students || students.length === 0) {
+    recentStudentTableBody.innerHTML = `
+      <tr>
+        <td colspan="3">No student accounts found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  recentStudentTableBody.innerHTML = "";
+
+  students.forEach((student) => {
+    const row = document.createElement("tr");
+
+    const username = document.createElement("td");
+    username.textContent = student.username || "-";
+
+    const fullName = document.createElement("td");
+    fullName.textContent = student.full_name || "-";
+
+    const level = document.createElement("td");
+    level.textContent = student.level || "-";
+
+    row.append(username, fullName, level);
+    recentStudentTableBody.appendChild(row);
   });
 }
 

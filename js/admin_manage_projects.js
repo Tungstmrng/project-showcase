@@ -4,6 +4,7 @@
 
 let currentUser = null;
 let isAdminVerified = false;
+let currentRole = null;
 
 let allAdminProjects = [];
 let selectedProjectIds = new Set();
@@ -41,24 +42,26 @@ async function checkManageProjectsAdmin() {
 
   currentUser = user;
 
-  const { data: admin, error } = await supabaseClient
+  const { data: staff, error } = await supabaseClient
     .from("admin_users")
-    .select("user_id")
+    .select("user_id, role")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) {
-    console.error("Admin verification error:", error);
-    adminProjectList.textContent = "Unable to verify administrator access.";
+    console.error("Staff verification error:", error);
+    adminProjectList.textContent = "Unable to verify staff access.";
     return false;
   }
 
-  if (!admin) {
-    adminProjectList.textContent = "Access denied. Admins only.";
+  if (!staff || !["admin", "teacher"].includes(staff.role)) {
+    adminProjectList.textContent = "Access denied. Staff only.";
     return false;
   }
 
+  currentRole = staff.role;
   isAdminVerified = true;
+
   return true;
 }
 
@@ -246,21 +249,26 @@ function displayAdminProjects(projects) {
     }
 
     // Feature / Remove from Top Projects
-    const featureButton = document.createElement("button");
+    // Feature / Remove from Top Projects (Admin only)
+    if (currentRole === "admin") {
+      const featureButton = document.createElement("button");
 
-    if (project.is_top) {
-      featureButton.textContent = "Remove from Top Projects";
-      featureButton.className = "unfeature-button";
-    } else {
-      featureButton.textContent = "Feature Project";
-      featureButton.className = "feature-button";
+      if (project.is_top) {
+        featureButton.textContent = "Remove from Top Projects";
+        featureButton.className = "unfeature-button";
+      } else {
+        featureButton.textContent = "Feature Project";
+        featureButton.className = "feature-button";
+      }
+
+      featureButton.disabled = project.is_archived;
+
+      featureButton.addEventListener("click", () => {
+        updateTopProject(project, featureButton);
+      });
+
+      card.appendChild(featureButton);
     }
-
-    featureButton.disabled = project.is_archived;
-
-    featureButton.addEventListener("click", () => {
-      updateTopProject(project, featureButton);
-    });
 
     // Archive / Restore
     const archiveButton = document.createElement("button");
@@ -283,7 +291,6 @@ function displayAdminProjects(projects) {
       author,
       category,
       status,
-      featureButton,
       archiveButton,
     );
 
@@ -330,6 +337,11 @@ function updateSelectionUI(visibleProjects) {
 // ==========================================
 
 async function updateTopProject(project, button) {
+  if (!isAdminVerified || currentRole !== "admin") {
+    alert("Only Admins can manage Top Projects.");
+    return;
+  }
+
   const newStatus = !project.is_top;
 
   const action = newStatus ? "feature" : "remove from Top Projects";

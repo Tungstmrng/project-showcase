@@ -5,30 +5,39 @@ async function loadNavbar() {
 
   const basePath = document.body.dataset.basePath || "";
 
+  let user = null;
+
   const {
-    data: { user },
+    data: { user: authenticatedUser },
     error,
   } = await supabaseClient.auth.getUser();
 
   if (error) {
-    console.error("Navbar authentication error:", error);
+    // Missing session is normal for logged-out visitors.
+    if (error.name !== "AuthSessionMissingError") {
+      console.error("Navbar authentication error:", error);
+    }
+  } else {
+    user = authenticatedUser;
   }
 
   let isAdmin = false;
+  let isStaff = false;
 
   // Check administrator access
   if (user) {
-    const { data: admin, error: adminError } = await supabaseClient
+    const { data: staff, error: staffError } = await supabaseClient
       .from("admin_users")
-      .select("user_id")
+      .select("user_id, role")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    if (adminError) {
-      console.error("Admin check error:", adminError);
+    if (staffError) {
+      console.error("Staff check error:", staffError);
     }
 
-    isAdmin = !!admin;
+    isAdmin = staff?.role === "admin";
+    isStaff = ["admin", "teacher"].includes(staff?.role);
   }
 
   // Public navigation
@@ -44,7 +53,7 @@ async function loadNavbar() {
         <a href="${basePath}html/student_projects.html">My Projects</a>
     `;
 
-    if (isAdmin) {
+    if (isStaff) {
       links += `
             <a href="${basePath}html/admin_dashboard.html" class="admin-nav-link">
                 Admin Dashboard

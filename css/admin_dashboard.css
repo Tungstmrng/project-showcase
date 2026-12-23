@@ -3056,3 +3056,349 @@
     min-width: 650px;
   }
 }
+
+#createStudentMessage {
+  white-space: pre-line;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.student-count-info {
+  margin: 15px 0;
+}
+
+.student-count-info p {
+  color: #7045a5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ========================================
+   STUDENT ACCOUNT TABLE IMPROVEMENTS
+======================================== */
+
+.student-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #e8e1ef;
+}
+
+.student-management-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.student-management-table th {
+  background: #f3eff8;
+  color: #7045a5;
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.student-management-table td {
+  padding: 15px 16px;
+  border-top: 1px solid #eee8f3;
+  color: #444;
+}
+
+.student-management-table tbody tr:hover {
+  background: #faf8fc;
+}
+
+.student-management-table td:last-child {
+  white-space: nowrap;
+}
+
+/* Action buttons */
+.student-management-table .edit-student-button,
+.student-management-table .delete-student-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-right: 6px;
+  transition: 0.2s ease;
+}
+
+.student-management-table .edit-student-button {
+  background: #7045a5;
+  color: #fff;
+}
+
+.student-management-table .edit-student-button:hover {
+  background: #563481;
+}
+
+.student-management-table .delete-student-button {
+  background: #fcecec;
+  color: #c0392b;
+}
+
+.student-management-table .delete-student-button:hover {
+  background: #f5d5d5;
+}
+
+/* ========================================
+   STUDENT ACCOUNT PAGINATION
+======================================== */
+
+.student-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.student-pagination span {
+  color: #555;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.student-pagination button {
+  padding: 9px 18px;
+  border: 1px solid #7045a5;
+  border-radius: 7px;
+  background: #7045a5;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.student-pagination button:hover:not(:disabled) {
+  background: #563481;
+  border-color: #563481;
+}
+
+.student-pagination button:disabled {
+  background: #eee;
+  border-color: #ddd;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* Mobile pagination */
+@media (max-width: 480px) {
+  .student-pagination {
+    gap: 10px;
+  }
+
+  .student-pagination button {
+    padding: 8px 12px;
+  }
+}
+
+/* ========================================
+   CREATE STUDENT ACCOUNT FORM
+======================================== */
+
+.student-account-container {
+  background: #faf8fc;
+  padding: 24px;
+  border: 1px solid #e8e1ef;
+  border-radius: 10px;
+}
+
+.student-account-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.student-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-account-field label {
+  color: #444;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.student-account-field input,
+.student-account-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.student-account-field input:focus,
+.student-account-field select:focus {
+  outline: none;
+  border-color: #7045a5;
+  box-shadow: 0 0 0 3px rgba(112, 69, 165, 0.1);
+}
+
+.student-account-form-actions {
+  margin-top: 22px;
+}
+
+.student-account-form-actions button {
+  background: #7045a5;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.student-account-form-actions button:hover {
+  background: #563481;
+}
+
+@media (max-width: 650px) {
+  .student-account-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-account-container {
+    padding: 16px;
+  }
+}
+
+/* Create Student Form Toggle */
+#toggleCreateStudentForm {
+  background: #f3eff8;
+  color: #7045a5;
+  border: 1px solid #e0d5ed;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#toggleCreateStudentForm:hover {
+  background: #e8def3;
+}
+
+/* ========================================
+   STUDENT TABLE MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 768px) {
+  .student-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .student-management-table {
+    min-width: 650px;
+  }
+
+  .student-management-table th,
+  .student-management-table td {
+    padding: 12px;
+    font-size: 0.85rem;
+  }
+
+  .student-management-table .edit-student-button,
+  .student-management-table .delete-student-button {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .student-management-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .student-management-filters input,
+  .student-management-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ========================================
+   STUDENT EDIT MODAL IMPROVEMENTS
+======================================== */
+
+.student-modal-content {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  width: min(450px, 92%);
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.student-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.student-modal-header h2 {
+  color: #7045a5;
+  margin: 0;
+}
+
+.student-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.7rem;
+  cursor: pointer;
+  color: #777;
+}
+
+.student-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.student-modal-actions button {
+  padding: 10px 16px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#cancelEditStudent {
+  background: #eee;
+  color: #444;
+}
+
+#saveEditStudentButton {
+  background: #7045a5;
+  color: #fff;
+}
+
+#saveEditStudentButton:hover {
+  background: #563481;
+}
+
+@media (max-width: 480px) {
+  .student-modal-content {
+    padding: 20px;
+  }
+
+  .student-modal-actions {
+    flex-direction: column;
+  }
+
+  .student-modal-actions button {
+    width: 100%;
+  }
+}
